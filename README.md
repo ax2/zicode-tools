@@ -1,2 +1,41 @@
-# zicode-tools
-Independent tool center and quick tools for ZiCode Studio
+# ZiCode Tools
+
+[ZiCode Studio](https://github.com/ax2/zicode-studio-desktop) 的工具中心与快捷工具。这个仓库维护工具目录、筛选、收藏、最近使用、命令面板中的工具入口、输入、结果、草稿和工作台界面。桌面端负责插件安装与授权、工作区持久化、文件选择、托盘和原生执行。
+
+## 独立运行
+
+只需这个仓库、Git、Node.js 22 和 Bun 1.4.3。首次安装需要访问依赖仓库。调试服务仅监听本机，端口被占用时会退出。
+
+```sh
+git clone https://github.com/ax2/zicode-tools.git
+cd zicode-tools
+bun install --frozen-lockfile
+bun run dev
+```
+
+- 在 [内存模式](http://127.0.0.1:5196/) 中可用 JSON 格式化和 UTF-8 字节数检查界面。收藏、最近使用和输入仅在当前页面有效。
+- 运行 `bun run dev:native` 打开 [插件模式](http://127.0.0.1:5186/)。该模式通过 Node WASI 调用公开的 Compare 0.1.1 测试包，提供五项查询和比较能力。它不启动桌面程序，不接入日常工作区。两个模式可同时运行。
+- 在插件模式中收藏「JSON 路径查询」，切到收藏列表，打开它。输入 `{"list":[3,5,8]}`，查询填 `$.list[1]`。执行后结果文本应为 `[5]`。从命令面板返回该工具应保留输入和结果。可在浏览器开发者工具中给 `src/` 和 `dev/gateway.ts` 下断点。
+- 文件授权、保存、真实托盘和跨重启恢复在桌面端用独立测试资料验收。独立环境没有任意插件安装或本机目录读写入口。
+
+## 验证与发布
+
+```sh
+bun run verify
+bun run test:native
+bun run smoke:native
+```
+
+`verify` 检查类型、组件与业务测试、调试页面构建和源码包边界。需要指定桌面 Worker、宿主响应或其他候选插件的用例在缺少对应输入时跳过。另两条命令检查真实 WASI 结果、校验收据和仅限本机的调试接口，包括错误输入、来源和大小限制。CI 在 Windows 上运行同一组命令。
+
+1. 在[本仓库](https://github.com/ax2/zicode-tools/issues)记录应用问题，统一使用 [Studio Project #4](https://github.com/users/ax2/projects/4) 的工具模块。独立分支提交 PR，更新 `package.json` 的稳定版本并等待检查通过。
+2. 在干净的合并提交打与版本相符的 `vX.Y.Z` 标签并推送。发布工作流验证版本、提交和测试，将 `dist/studio-tools.json` 上传到 [GitHub Releases](https://github.com/ax2/zicode-tools/releases)。每个版本只发布一次。
+3. 桌面端从正式 Release 检查版本、提交和 SHA-256，单独更新 `studio-tools.lock.json`。升级 PR 通过集成检查后自动合并。桌面正常构建只恢复锁定版本，回退时还原对应升级 PR。
+
+源码包只含 `src/` 下的 TypeScript 文件及测试、`tool-center.css` 和 `zh-CN.js`。[调试 SDK](sdk/README.md)、`dev/`、`tests/fixtures/`、WASM 和依赖都不随源码包发布。应用通过 `@zicode/studio-sdk/tools` 与桌面集成。
+
+## 引入 ZiDevTools 工具
+
+按需选择 [ZiDevTools](https://github.com/ax2/zi-devtools) 的独立候选包。保留原许可、NOTICE、来源、版本、测试样例和逐文件校验收据。先核对包身份与文件清单，再测试成功和失败输入、权限、资源上限及结果展示。桌面安装与授权单独验收，沿用稳定的插件和能力标识。不要直接读取兄弟仓库的工作目录或跟随其开发分支。
+
+当前插件模式只运行仓库内固定的 [Compare 样例](tests/fixtures/devtools-compare-precise/compare-0.1.1-candidate-01)。这是未签名的开发样例，未获桌面安装授权。另一个 Diagnostics 样例仅提供测试清单及署名。应用代码采用 [MIT 许可](LICENSE)，样例按各自目录的许可分发。

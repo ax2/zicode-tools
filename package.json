@@ -1,0 +1,33 @@
+{
+  "name": "@zicode/tools",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5196 --strictPort",
+    "dev:native": "vite --host 127.0.0.1 --mode native --port 5186 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "node node_modules/vitest/vitest.mjs run",
+    "test:native": "node --test dev/compare.test.mjs",
+    "smoke:native": "node scripts/smoke-native.mjs",
+    "build": "vite build",
+    "pack": "node scripts/pack.mjs",
+    "verify": "bun run typecheck && bun run test && bun run build && bun run pack && bun test ./scripts/pack.test.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/react": "16.3.2",
+    "@types/node": "22",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "jsdom": "26.1.0",
+    "typescript": "7.0.2",
+    "vite": "6.4.1",
+    "vitest": "3.2.4"
+  }
+}

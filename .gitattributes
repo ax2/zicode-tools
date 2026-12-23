@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Byte-for-byte evidence, including the original license line endings.
+tests/fixtures/devtools-compare-precise/** -text whitespace=cr-at-eol
+*.wasm -text

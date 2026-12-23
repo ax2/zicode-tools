@@ -1,0 +1,35 @@
+:root {
+  --accent:#155bc4; --bg-solid:#fff; --bg-secondary:#f2f5fa; --border:#d5dee9;
+  --text-primary:#19293d; --text-secondary:#344663; --text-muted:#586b82; --error:#ae2227;
+  --app-content-max-width:88rem; --control-height-lg:42px; --control-height-md:36px;
+  --font-mono:ui-monospace,Consolas,monospace; --font-size-2xl:1.5rem;
+  --font-size-lg:1.125rem; --font-size-md:1rem; --font-size-sm:.875rem;
+  --radius-md:10px; --radius-sm:6px; --shadow-lg:0 14px 42px #142d5126;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px; --space-12:48px;
+  font:15px/1.5 system-ui, sans-serif; color:var(--text-primary); background:#f9fbfd;
+}
+* { box-sizing:border-box; }
+body,h1,h2,h3,p { margin:0; }
+input,textarea,button,select { font:inherit; color:inherit; max-width:100%; }
+:is(.ui-button,.ui-input,.ui-select,.ui-textarea,textarea) {
+  padding:7px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-solid);
+}
+textarea { font-family:var(--font-mono); min-height:6rem; }
+button:not(:disabled) { cursor:pointer; }
+button:disabled { opacity:.56; }
+button:enabled:hover { border-color:var(--accent); }
+button[aria-pressed="true"],.ui-button--primary { background:var(--accent); border-color:var(--accent); color:white; }
+:focus-visible { outline:3px solid #3975c7; outline-offset:3px; }
+.ui-card,dialog { padding:var(--space-4); border-radius:var(--radius-md); border:1px solid var(--border); background:var(--bg-solid); }
+.ui-toolbar,.dev-bar,.dev-heading { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
+.dev-bar { padding:10px clamp(16px,3vw,48px); background:#142740; color:#e9f0fc; gap:18px; }
+.dev-bar strong { letter-spacing:.03em; }
+.dev-bar span { color:#c8dbf4; font-size:.9rem; }
+.dev-bar button { margin-left:auto; background:transparent; padding:3px 10px; }
+.dev-heading { justify-content:space-between; margin-bottom:var(--space-3); }
+.dev-dialog { width:min(34rem,94%); box-shadow:var(--shadow-lg); color:inherit; }
+dialog::backdrop { background:#07142866; }
+.tool-launcher,.tool-launcher-grid { display:grid; gap:.6rem; }
+.tool-launcher-entry { display:flex; align-items:center; gap:.6rem; text-align:start; }
+.tool-launcher-entry svg { width:24px; flex-shrink:0; }
+.tool-launcher-entry small { display:block; }

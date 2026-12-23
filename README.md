@@ -59,3 +59,13 @@ node node_modules/vitest/vitest.mjs run --maxWorkers=2 --minWorkers=1 --testTime
 按需选择 [ZiDevTools](https://github.com/ax2/zi-devtools) 的独立候选包。保留原许可、NOTICE、来源、版本、测试样例和逐文件校验收据。先核对包身份与文件清单，再测试成功和失败输入、权限、资源上限及结果展示。桌面安装与授权单独验收，沿用稳定的插件和能力标识。不要直接读取兄弟仓库的工作目录或跟随其开发分支。
 
 当前插件模式只运行仓库内固定的 [Compare 样例](tests/fixtures/devtools-compare-precise/compare-0.1.1-candidate-01)。这是未签名的开发样例，未获桌面安装授权。另一个 Diagnostics 样例仅提供测试清单及署名。应用代码采用 [MIT 许可](LICENSE)，样例按各自目录的许可分发。
+
+## 单独运行和升级 SDK
+
+在本仓库使用 Node 22、Bun 1.4.3、Git 和 curl。运行 `bun install --frozen-lockfile` 时从 [Studio SDK](https://github.com/ax2/zicode-studio-sdk) 的正式发布包按锁恢复，无需桌面源码或相邻工作目录。
+
+- `bun run dev` 启动[内存模式](http://127.0.0.1:5196/)。在 `src/` 设置断点，开发宿主位于 `dev/`。
+- `bun run dev:native` 启动[WASI 插件样例](http://127.0.0.1:5186/)。服务只监听本机。按 Ctrl+C 停止。操作系统的窗口和授权仍需在桌面验收。
+- 切换分支后可运行 `bun run sdk:restore`。通过 `bun run sdk:verify` 检查文件，通过 `bun run verify` 验证应用。首次离线恢复可用环境变量 `STUDIO_SDK_ARCHIVE` 指定对应版本的 `studio-sdk.json`。摘要和版本检查仍会执行。
+
+[使用清单](studio-sdk.files.json)中的路径都由[版本锁](studio-sdk.lock.json)管理。请在 SDK 仓库修改共享模块，本地编辑会阻止覆盖。[自动升级](.github/workflows/studio-sdk.yml)每六小时检查正式版，兼容升级只修改 SDK 锁，检查通过后合并。应用包声明接口版本 `1.0.0`，不包含 SDK 源码。更新 SDK 不会发布应用或桌面安装包。

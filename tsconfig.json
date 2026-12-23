@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": ["vite/client", "node"],
+    "strict": true, "noEmit": true, "skipLibCheck": true, "isolatedModules": true,
+    "paths": {
+      "@zicode/studio-sdk/tools": ["./sdk/frontend/src/studio-tools/index.ts"],
+      "@zicode/studio-sdk/tools/*": ["./sdk/frontend/src/studio-tools/*"]
+    }
+  },
+  "include": ["src", "sdk", "dev/**/*.ts", "dev/**/*.tsx"]
+}

@@ -646,6 +646,26 @@ it("combines categories with source, search and favorites before paging without 
   expect(gateway.loadTool).not.toHaveBeenCalled(); expect(gateway.invoke).not.toHaveBeenCalled();
 });
 
+it("keeps the localized total in sync when a directory shrinks to a single tool", async () => {
+  const gateway = api();
+  const container = await mount(gateway);
+  const total = () => container.querySelector('p[role="status"]')?.textContent;
+  expect(total()).toBe("2 tools");
+  setLocale("zh-CN");
+  try {
+    gateway.searchTools.mockResolvedValue({ items: [tool(1)], total: 1, revision: "one", nextOffset: null });
+    await act(async () => roots.at(-1)?.render(
+      <ManualToolDirectory api={gateway} scope={scope} catalogRevision={1} openApplication={() => undefined} />,
+    ));
+    await act(async () => { await vi.advanceTimersByTimeAsync(201); });
+    expect(total()).toBe("1 个工具");
+    translateDocument(container);
+    expect(total()).toBe("1 个工具");
+  } finally {
+    setLocale("en");
+  }
+});
+
 it("keeps filtered totals and facet counts current when the shell translates again", async () => {
   const gateway = api();
   gateway.searchTools.mockResolvedValue({ items: [tool(0)], total: 1000, revision: "r", nextOffset: 40,
@@ -658,7 +678,7 @@ it("keeps filtered totals and facet counts current when the shell translates aga
   if (!category) throw Error("Missing tool category filter");
   await act(async () => { category.value = "text"; category.dispatchEvent(new Event("change", { bubbles: true })); await vi.advanceTimersByTimeAsync(201); });
   translateDocument(container);
-  expect(container.textContent).toContain("1 tools");
+  expect(container.querySelector('p[role="status"]')?.textContent).toBe("1 tool");
   expect(container.textContent).not.toContain("1000");
   expect(container.querySelectorAll("select")[0].textContent).toContain("Fixture · fixture · 1");
   expect(category.textContent).toContain("Text tools · 1");
@@ -1026,7 +1046,7 @@ it("refreshes a retained directory after the plugin catalog changes without clos
   await act(async () => roots.at(-1)?.render(<ManualToolDirectory api={gateway} scope={scope} catalogRevision={1} openApplication={() => undefined} />));
   await act(async () => { await vi.advanceTimersByTimeAsync(201); });
   expect(gateway.searchTools).toHaveBeenLastCalledWith("programming", { query: "", offset: 0, revision: null }, expect.any(AbortSignal));
-  expect(container.textContent).toContain("1 tools");
+  expect(container.querySelector('p[role="status"]')?.textContent).toBe("1 tool");
   expect(container.textContent).toContain("Text 1");
   expect(container.querySelectorAll(".tool-open-item")).toHaveLength(1);
   expect(gateway.invoke).not.toHaveBeenCalled();
@@ -1163,7 +1183,7 @@ it("combines source, category, and availability and resets without loading a too
   const query = gateway.searchTools.mock.lastCall?.[1];
   expect(query).toMatchObject({ sourceKind: "external", categoryId: "text", availability: "needsPermission", offset: 0 });
   expect(query?.pluginId).toBeUndefined();
-  expect(container.textContent).toContain("0 tools");
+  expect(container.querySelector('p[role="status"]')?.textContent).toBe("0 tools");
   expect(container.textContent).toContain("No tools match the selected filters.");
   await click(container, "Clear filters and show all tools");
   await act(async () => { await vi.advanceTimersByTimeAsync(201); });

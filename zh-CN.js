@@ -1,4 +1,5 @@
 export default {
+  "1 tool": "1 个工具",
   "No tool favorites to export.": "暂无可导出的收藏工具。",
   "Favorites merged into this workspace.": "已将收藏合并到当前工作区。",
   "Favorites or tools changed. Preview the file again.": "收藏或工具已变化，请重新预览文件。",

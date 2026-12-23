@@ -34,6 +34,26 @@ bun run smoke:native
 
 源码包只含 `src/` 下的 TypeScript 文件及测试、`tool-center.css` 和 `zh-CN.js`。[调试 SDK](sdk/README.md)、`dev/`、`tests/fixtures/`、WASM 和依赖都不随源码包发布。应用通过 `@zicode/studio-sdk/tools` 与桌面集成。
 
+## 补充桌面验收
+
+日常开发只需上面的独立验证。复测桌面交付时，可通过进程环境提供已验收的固定候选，使用合成数据和独立测试资料。先将各候选的外部收据、目录索引和 Worker 摘要与交付记录核对，避免使用来源不明的程序、个人项目、真实账号或生产回执。
+
+| 输入 | 提供给测试的环境变量 |
+| --- | --- |
+| 同一份 Studio Windows 可执行程序 | `ZICODE_TEST_COMPARE_WORKER`、`ZICODE_TEST_TRANSFORM_WORKER`、`ZICODE_TEST_WORKER_EXE` |
+| Compare 0.1.1 和 Compute 0.2.0 各自的 `runtime/tools.wasm` 文件 | `ZICODE_TEST_COMPARE_MODULE`、`ZICODE_TEST_TRANSFORM_MODULE` |
+| Compute 候选目录和工作台测试开关 | `ZICODE_TEST_COMPUTE_PACKAGE`、`ZICODE_TEST_COMPUTE_WORKBENCH=1` |
+| JSON Schema 和 Table Merge 独立格式候选目录 | `ZICODE_TEST_JSON_SCHEMA_PACKAGE`、`ZICODE_TEST_TABLE_MERGE_PACKAGE` |
+| 宿主的转换预览和 CSV 合并预览回执文件 | `ZICODE_TEST_DATA_TRANSFORM_RESPONSES`、`ZICODE_TEST_CSV_MERGE_RESPONSES` |
+
+Table Merge 使用可接收两份输入文本的 `com.zicode.devtools.table-merge`。需要文件授权的 `table-merge-file` 由桌面另行验证。两份回执分别取自 Studio 的 `data_transform_preview_frozen_host_results` 和 `csv_merge_preview_frozen_host_responses` 测试，保留完整的 UTF-8 输出。确认两项测试本身通过，再执行以下命令，并核对跳过项为零。
+
+```sh
+node node_modules/vitest/vitest.mjs run --maxWorkers=2 --minWorkers=1 --testTimeout=45000
+```
+
+这些外部资料只供本轮验收使用。不要把可执行文件、额外候选、回执日志或本机路径提交到仓库。
+
 ## 引入 ZiDevTools 工具
 
 按需选择 [ZiDevTools](https://github.com/ax2/zi-devtools) 的独立候选包。保留原许可、NOTICE、来源、版本、测试样例和逐文件校验收据。先核对包身份与文件清单，再测试成功和失败输入、权限、资源上限及结果展示。桌面安装与授权单独验收，沿用稳定的插件和能力标识。不要直接读取兄弟仓库的工作目录或跟随其开发分支。

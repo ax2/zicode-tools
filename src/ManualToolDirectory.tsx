@@ -653,7 +653,9 @@ export function ManualToolDirectory({ api, scope, accessStore, catalogRevision, 
     {error && <div role="alert">{t(error)} <button type="button" className="ui-button ui-button--secondary"
       onClick={() => { setCursor({ offset: 0, revision: null }); }}>{t("Reload tools")}</button></div>}
     {page && fileFilter.ready && directoryFilter.ready && <>
-      <p role="status" key={page.total}>{t("{count} tools").replace("{count}", String(page.total))}</p>
+      <p role="status" key={page.total}>
+        {page.total === 1 ? t("1 tool") : t("{count} tools").replace("{count}", String(page.total))}
+      </p>
       {pager("top")}
       <div className="tool-center-grid" aria-busy={loading}>
         {page.items.map((tool, index) => {

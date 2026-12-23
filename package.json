@@ -5,15 +5,18 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 5196 --strictPort",
-    "dev:native": "vite --host 127.0.0.1 --mode native --port 5186 --strictPort",
+    "sdk:restore": "node scripts/studio-sdk.mjs restore",
+    "sdk:verify": "node scripts/studio-sdk.mjs verify",
+    "postinstall": "node scripts/studio-sdk.mjs restore",
+    "dev": "bun run sdk:restore && vite --host 127.0.0.1 --port 5196 --strictPort",
+    "dev:native": "bun run sdk:restore && vite --host 127.0.0.1 --mode native --port 5186 --strictPort",
     "typecheck": "tsc --noEmit",
     "test": "node node_modules/vitest/vitest.mjs run",
     "test:native": "node --test dev/compare.test.mjs",
     "smoke:native": "node scripts/smoke-native.mjs",
-    "build": "vite build",
+    "build": "bun run sdk:restore && vite build",
     "pack": "node scripts/pack.mjs",
-    "verify": "bun run typecheck && bun run test && bun run build && bun run pack && bun test ./scripts/pack.test.mjs"
+    "verify": "bun run sdk:verify && bun run typecheck && bun run test && bun run build && bun run pack && bun test ./scripts/pack.test.mjs"
   },
   "dependencies": {
     "react": "19.2.8",

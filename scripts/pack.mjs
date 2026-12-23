@@ -1,9 +1,11 @@
+import { install } from "./studio-sdk.mjs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+const { contract: sdk } = install(process.cwd(), "verify");
 const revision = git("rev-parse", "HEAD");
 if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) throw Error("Expected a stable X.Y.Z");
 if (process.env.GITHUB_REF_TYPE === "tag" &&
@@ -25,7 +27,7 @@ const files = Object.fromEntries(paths.map(path => {
     throw Error("Non-portable source " + path);
   return [path, source];
 }));
-const artifact = JSON.stringify({ format: 1, id: "com.zicode.tools", version, sdk: "1.0.0", revision, files }) + "\n";
+const artifact = JSON.stringify({ format: 1, id: "com.zicode.tools", version, sdk, revision, files }) + "\n";
 if (Buffer.byteLength(artifact) >= 8 * 1024 * 1024) throw Error("Source bundle exceeds desktop limits");
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/studio-tools.json", artifact);

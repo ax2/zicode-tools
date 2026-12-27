@@ -1,5 +1,7 @@
 # ZiCode Tools
 
+[开发计划](docs/PLAN.md) · [跨机交接](docs/HANDOFF.md) · [开放事项](https://github.com/ax2/zicode-tools/issues) · [待评审改动](https://github.com/ax2/zicode-tools/pulls)
+
 [ZiCode Studio](https://github.com/ax2/zicode-studio-desktop) 的工具中心与快捷工具。这个仓库维护工具目录、筛选、收藏、最近使用、命令面板中的工具入口、输入、结果、草稿和工作台界面。桌面端负责插件安装与授权、工作区持久化、文件选择、托盘和原生执行。
 
 ## 独立运行

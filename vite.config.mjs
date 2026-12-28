@@ -5,6 +5,8 @@ import { compareBridge } from "./dev/bridge.mjs";
 
 export default defineConfig(({ mode }) => ({
   plugins: mode === "native" ? [compareBridge()] : [],
+  // Prebundle both JSX runtimes before serving the first module graph.
+  optimizeDeps: { include: ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime"] },
   resolve: { alias: {
     "@zicode/studio-sdk/tools": fileURLToPath(new URL("./sdk/frontend/src/studio-tools", import.meta.url)),
     i18n: fileURLToPath(new URL("./sdk/public/i18n.js", import.meta.url)),

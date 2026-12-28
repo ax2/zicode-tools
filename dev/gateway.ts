@@ -55,7 +55,7 @@ export function createGateway(native: boolean, changed: () => void = () => {}) {
           if (action.kind === "recentRecord") state.recent.unshift({ id: action.id, usedAt: Date.now() });
       }
       state.revision++;
-      changed();
+      if (action.kind.startsWith("favorite")) changed();
       return structuredClone(state);
     },
   };
@@ -79,7 +79,8 @@ export function createGateway(native: boolean, changed: () => void = () => {}) {
         !options.resourceOnly && !options.directoryOnly && !options.fileName && !options.selectedFileCount &&
         matchesSearchQuery(options.query, [tool.title, tool.applicationName, tool.capabilityId, ...capabilities[i].directory.aliases])
       ).sort((a, b) => ids.indexOf(a.accessId) - ids.indexOf(b.accessId));
-      return { revision, items: list.slice(options.offset), total: list.length, nextOffset: null, accessRevision: state.revision,
+      return { revision, items: list.slice(options.offset, options.offset + 40), total: list.length,
+        nextOffset: options.offset + 40 < list.length ? options.offset + 40 : null, accessRevision: state.revision,
         sources: [{ pluginId: plugin.id, title: plugin.displayName, enabled: true, count: tools.length, publisher: plugin.publisher }],
         categories: [{ id: "data", count: tools.length }] };
     },

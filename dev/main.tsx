@@ -1,67 +1,57 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import { emptyAccess, getLocale, setLocale } from "@zicode/studio-sdk/tools";
-import { ToolCenterApp } from "../src/ToolCenterApp";
-import { ToolLauncher } from "../src/ToolLauncher";
-import type { ToolOpenRequest } from "../src/manual-tools";
-import { createGateway, scope } from "./gateway";
-import "../tool-center.css";
+import { getLocale, setLocale } from "@zicode/studio-sdk/tools";
+import { mountToolCenter } from "../src/ToolCenterApp";
+import { mountQuickTools } from "../src/ToolLauncher";
+import { mountStandalone } from "./standalone";
 import "./style.css";
+import "../tool-center.css";
 
 const native = import.meta.env.MODE === "native";
-const gateway = createGateway(native, () => window.dispatchEvent(new Event("tools:access")));
-const chinese = getLocale() === "zh-CN";
-const label = (zh: string, en: string) => chinese ? zh : en;
+const themes = ["night", "midnight", "dawn", "clean", "terracotta", "sage"];
+const html = document.documentElement;
+html.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "clean";
 
-function App() {
-  const [requested, request] = useState<ToolOpenRequest>();
-  const [panel, show] = useState<"search" | "info" | null>(null);
-  const [state, update] = useState(emptyAccess);
+type Notice = "translation" | "plugins";
+function Controls({ notice }: { notice?: Notice }) {
+  const chinese = getLocale() === "zh-CN";
+  const label = (zh: string, en: string) => chinese ? zh : en;
   const modal = useRef<HTMLDialogElement>(null);
-  const launcher = useMemo(() => gateway.launcher(next => { request(next); show(null); }), []);
-  useEffect(() => {
-    const refresh = () => { void gateway.store.read(scope).then(update); };
-    refresh();
-    window.addEventListener("tools:access", refresh);
-    return () => window.removeEventListener("tools:access", refresh);
-  }, []);
-  useEffect(() => {
-    if (panel) modal.current?.showModal();
-    else if (modal.current?.open) modal.current.close();
-  }, [panel]);
-  const favorites = state.favorites.flatMap(id => {
-    const tool = gateway.tools.find(entry => entry.accessId === id);
-    return tool ? [{ id, title: tool.title, sourceLabel: tool.applicationName }] : [];
-  });
-
+  useEffect(() => { if (notice) modal.current?.showModal(); }, [notice]);
   return <>
-    <div className="dev-bar">
-      <strong>ZiCode Studio</strong>
-      <span>{native ? "ZiDevTools Compare 0.1.1 · WASI" : label("内存样例", "Memory samples")}</span>
-      <span>{label("仅本次调试会话", "Temporary workspace")}</span>
-      <button className="ui-button" onClick={() => {
-        if (confirm(label("切换语言会清空本次调试内容，继续吗？", "Reload and clear this session to change language?"))) {
-          setLocale(chinese ? "en" : "zh-CN");
-          location.reload();
-        }
-      }}>{chinese ? "English" : "简体中文"}</button>
-    </div>
-    <main>
-      <ToolCenterApp entries={[]} scope={scope} toolApi={gateway.api} accessStore={gateway.store}
-        requestedTool={requested} onOpen={entry => { void entry.action?.(); }}
-        onManage={() => show("info")} onCommands={() => show("search")} />
-    </main>
-    <dialog ref={modal} className="dev-dialog" aria-labelledby="dev-dialog-title" onClose={() => show(null)}>
-      <div className="dev-heading"><h2 id="dev-dialog-title">{panel === "search"
-        ? label("快捷工具", "Quick tools") : label("当前调试插件", "Active test plugin")}</h2>
-        <button className="ui-button" onClick={() => show(null)}>{label("关闭", "Close")}</button></div>
-      {panel === "search" ? <ToolLauncher api={launcher} favorites={favorites} loadingFavorites={false}
-        errorFavorites={false} dismiss={() => show(null)} /> : <>
-        <p>{gateway.revision}</p>
-        <p>{label("这里只显示独立调试样例。刷新页面会清空收藏、输入和最近使用记录。插件安装和权限管理请使用 Studio。", "Samples only. Reloading clears favorites, inputs and recent tools. Install and authorize plugins in Studio.")}</p>
-        <ul>{gateway.tools.map(tool => <li key={tool.toolId}>{tool.title}</li>)}</ul>
-      </>}
+    <span className="dev-sample">{native ? label("Compare 0.1.1 样例 · WASI", "Compare 0.1.1 sample · WASI") : label("内存样例", "Memory samples")}</span>
+    <span>{label("临时工作区", "Temporary workspace")}</span>
+    <select className="ui-select" aria-label={label("主题", "Theme")} defaultValue={html.dataset.theme}
+      onChange={event => { html.dataset.theme = event.target.value; }}>
+      {themes.map((theme, i) => <option key={theme} value={theme}>{chinese
+        ? ["深色", "午夜", "黎明", "浅色", "陶土", "鼠尾草"][i] : theme}</option>)}
+    </select>
+    <button className="ui-button" onClick={() => {
+      setLocale(chinese ? "en" : "zh-CN");
+      renderControls();
+      app.refresh();
+    }}>{chinese ? "English" : "简体中文"}</button>
+    <dialog ref={modal} onClose={() => renderControls()} className="dev-dialog" aria-labelledby="dev-dialog-title">
+      <h2 id="dev-dialog-title">{notice === "translation" ? label("翻译", "Translate") : label("当前调试插件", "Active test plugin")}</h2>
+      {notice === "translation"
+        ? <p>{label("独立样例未连接翻译服务，请在 Studio 中使用翻译。", "Translation is available in Studio. This sample has no translation service.")}</p>
+        : <>
+          <p>{app.gateway.revision}</p>
+          <p>{label("仅供独立调试。刷新会清空本次收藏、最近使用和输入。安装、授权、原生文件操作和托盘请在 Studio 中使用。", "Samples only. Reloading clears favorites, recent tools and inputs. Install and authorize plugins, use native files and access the tray in Studio.")}</p>
+          <ul>{app.gateway.tools.map(tool => <li key={tool.toolId}>{tool.title}</li>)}</ul>
+        </>}
+      <button className="ui-button" onClick={() => modal.current?.close()}>{label("关闭", "Close")}</button>
     </dialog>
   </>;
 }
-createRoot(document.getElementById("root")!).render(<App />);
+
+const controls = createRoot(document.getElementById("dev-controls")!);
+function renderControls(notice?: Notice) {
+  html.lang = getLocale();
+  controls.render(<Controls notice={notice} />);
+}
+const app = mountStandalone({ mountToolCenter, mountQuickTools },
+  document.getElementById("root")!, document.getElementById("quick-tools-anchor")!,
+  native, renderControls);
+renderControls();
+import.meta.hot?.dispose(() => { app.destroy(); controls.unmount(); });

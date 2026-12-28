@@ -1,3 +1,4 @@
+import { useDirectoryAccess } from "./use-directory-access";
 import { FavoriteTransfer } from "./FavoriteTransfer";
 import { OpenToolTabs } from "./OpenToolTabs";
 import {
@@ -5,7 +6,6 @@ import {
   t,
   type ToolAccessScope,
   type ToolAccessStore,
-  useToolAccess,
 } from "@zicode/studio-sdk/tools";
 import { type DragEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ManualToolSession } from "./ManualToolSession";
@@ -68,6 +68,7 @@ export function ManualToolDirectory({ api, scope, accessStore, catalogRevision, 
   const [view, setView] = useState<ToolDirectoryView>(initialTrayToolView);
   const [recentClear, setRecentClear] = useState<{ scope: DraftScope; store: ToolAccessStore; revision: number } | null>(null);
   useEffect(() => subscribeTrayToolView(next => {
+    setActiveTool(null);
     setView(next); setRecentClear(null); setCursor({ offset: 0, revision: null });
   }), []);
   const filterScope = JSON.stringify([scope.sceneId, scope.workspaceId]);
@@ -191,7 +192,7 @@ export function ManualToolDirectory({ api, scope, accessStore, catalogRevision, 
   const [runningTools, setRunningTools] = useState<string[]>([]);
   const [closeTarget, setCloseTarget] = useState<{ toolId: string; title: string; trigger: HTMLButtonElement; sceneId: string; workspaceId: string; keepOwner?: typeof kept } | null>(null);
   const runningToolsRef = useRef<string[]>([]);
-  const access = useToolAccess(accessStore, scope);
+  const access = useDirectoryAccess(accessStore, scope);
   const [movingFavorite, setMovingFavorite] = useState(false);
   const pendingFavoriteMove = useRef<PendingFavoriteMove | null>(null);
   const historyReady = Boolean(accessStore && !access.loading && !access.error);

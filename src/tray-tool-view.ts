@@ -14,6 +14,11 @@ export function subscribeTrayToolView(select: (view: ToolDirectoryView) => void)
     const requested = (event as CustomEvent<unknown>).detail;
     if (validView(requested)) select(requested);
   };
+  const manage = () => select("all");
+  window.addEventListener("zicode:manage-quick-tools", manage);
   window.addEventListener("zicode:tool-view", onView);
-  return () => window.removeEventListener("zicode:tool-view", onView);
+  return () => {
+    window.removeEventListener("zicode:manage-quick-tools", manage);
+    window.removeEventListener("zicode:tool-view", onView);
+  };
 }

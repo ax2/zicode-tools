@@ -6,14 +6,17 @@ import {
   t,
   type PaletteCommand,
   accessCommands,
+  runWithRecent,
   type ToolAccessScope,
   type ToolAccessStore,
-  useToolAccess,
 } from "@zicode/studio-sdk/tools";
+import { useDirectoryAccess } from "./use-directory-access";
 import { ToolSavedFiles } from "./ToolSavedFiles";
-import { useEffect, useMemo, useState } from "react";
+import { createElement, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
 import { ManualToolDirectory } from "./ManualToolDirectory";
-import type { ManualToolApi, ToolOpenRequest, ViewOperation } from "./manual-tools";
+import type { ManualTool, ManualToolApi, ToolOpenRequest, ViewOperation } from "./manual-tools";
 import type { ResourceTargetProvider, ReceiveNoteDraft } from "./ResourceToolRunner";
 import { ResourceCallRecords } from "./ResourceCallRecords";
 import { ToolWorkspacePicker, type ToolWorkspaceApi } from "./ToolWorkspacePicker";
@@ -43,7 +46,7 @@ export function ToolCenterApp({ entries, accessStore, scope, toolApi, catalogRev
   useEffect(() => subscribeTrayToolView(next => { setView(next); setPage(0); }), []);
   const [category, setCategory] = useState("");
   const [page, setPage] = useState(0);
-  const access = useToolAccess(accessStore, scope);
+  const access = useDirectoryAccess(accessStore, scope);
   const historyReady = Boolean(accessStore && scope && !access.loading && !access.error);
   const effectiveView = historyReady ? view : "all";
   const categories = [...new Set(entries.map(entry => entry.category))];
@@ -140,4 +143,19 @@ export function ToolCenterApp({ entries, accessStore, scope, toolApi, catalogRev
       <ResourceCallRecords api={toolApi} scope={scope} getTarget={getResourceTarget} />
     </details>}
   </section>;
+}
+
+export function mountToolCenter(container: HTMLElement, props: Omit<ToolCenterProps, "onOpen"> & { onError(error: unknown): void }) {
+  const root = createRoot(container);
+  let currentProps = props;
+  let requestedTool: ToolOpenRequest | undefined;
+  function render() { const { onError, ...viewProps } = currentProps; flushSync(() => root.render(createElement(ToolCenterApp, {
+    ...viewProps,
+    requestedTool,
+    onOpen: entry => { void runWithRecent(entry, currentProps.accessStore, currentProps.scope).catch(onError); },
+  }))); }
+  render();
+  return { destroy: () => root.unmount(),
+    update: (nextProps: typeof props) => { currentProps = nextProps; render(); },
+    openTool: (tool: ManualTool, revision: string) => { requestedTool = { tool, revision }; render(); } };
 }

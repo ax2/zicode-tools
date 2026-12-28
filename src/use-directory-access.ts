@@ -5,8 +5,9 @@ import { useToolAccess, type ToolAccessScope, type ToolAccessStore } from "@zico
 // own store on external changes. Its own mutation already returns a snapshot.
 export function useDirectoryAccess(store?: ToolAccessStore, scope?: ToolAccessScope) {
   const access = useToolAccess(store, scope);
-  const local = useMemo(() => ({ writing: false }), [store, scope]);
+  const local = useMemo(() => ({ writing: false, store, scope }), [store, scope]);
   useEffect(() => {
+    const { store, scope } = local;
     if (!store || !scope) return;
     const refresh = (event: Event) => {
       const owner = (event as CustomEvent<ToolAccessScope>).detail;
@@ -15,7 +16,7 @@ export function useDirectoryAccess(store?: ToolAccessStore, scope?: ToolAccessSc
     };
     window.addEventListener("zicode:tool-access-changed", refresh);
     return () => window.removeEventListener("zicode:tool-access-changed", refresh);
-  }, [store, scope, local, access.retry]);
+  }, [local, access.retry]);
 
   const mutate: typeof access.mutate = (...args) => {
     if (local.writing) return Promise.resolve(undefined);

@@ -1,3 +1,4 @@
+import { loadStudioSettings, addStudioSettingsButton } from "../sdk/standalone-settings";
 import { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { getLocale, setLocale } from "@zicode/studio-sdk/tools";
@@ -7,10 +8,12 @@ import { mountStandalone } from "./standalone";
 import "./style.css";
 import "../tool-center.css";
 
+const studio = await loadStudioSettings();
+if (studio.locale) setLocale(studio.locale);
 const native = import.meta.env.MODE === "native";
 const themes = ["night", "midnight", "dawn", "clean", "terracotta", "sage"];
 const html = document.documentElement;
-html.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "clean";
+html.dataset.theme = studio.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "clean");
 
 type Notice = "translation" | "plugins";
 function Controls({ notice }: { notice?: Notice }) {
@@ -54,4 +57,5 @@ const app = mountStandalone({ mountToolCenter, mountQuickTools },
   document.getElementById("root")!, document.getElementById("quick-tools-anchor")!,
   native, renderControls);
 renderControls();
-import.meta.hot?.dispose(() => { app.destroy(); controls.unmount(); });
+const removeSettings = addStudioSettingsButton(document.querySelector(".dev-bar")!);
+import.meta.hot?.dispose(() => { removeSettings(); app.destroy(); controls.unmount(); });

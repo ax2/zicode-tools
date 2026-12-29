@@ -91,5 +91,7 @@
   "sdk/public/native/plugins/tool-failure-summary.js": "shared/public/native/plugins/tool-failure-summary.js",
   "sdk/public/native/workspace/workspace-mode.d.ts": "shared/public/native/workspace/workspace-mode.d.ts",
   "sdk/public/native/workspace/workspace-mode.js": "shared/public/native/workspace/workspace-mode.js",
-  "sdk/public/ui/inert-document.js": "shared/public/ui/inert-document.js"
+  "sdk/public/ui/inert-document.js": "shared/public/ui/inert-document.js",
+  "sdk/standalone-settings-server.js": "shared/public/standalone-settings-server.js",
+  "sdk/standalone-settings.ts": "shared/frontend/src/standalone-settings.ts"
 }

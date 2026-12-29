@@ -1,10 +1,11 @@
 import { fileURLToPath } from "node:url";
+import { studioSettingsPlugin } from "./sdk/standalone-settings-server.js";
 import { defineConfig } from "vitest/config";
 
 import { compareBridge } from "./dev/bridge.mjs";
 
 export default defineConfig(({ mode }) => ({
-  plugins: mode === "native" ? [compareBridge()] : [],
+  plugins: [studioSettingsPlugin("tools"), ...(mode === "native" ? [compareBridge()] : [])],
   // Prebundle both JSX runtimes before serving the first module graph.
   optimizeDeps: { include: ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime"] },
   resolve: { alias: {
@@ -12,7 +13,7 @@ export default defineConfig(({ mode }) => ({
     i18n: fileURLToPath(new URL("./sdk/public/i18n.js", import.meta.url)),
   } },
   server: { host: "127.0.0.1", cors: false, strictPort: true },
-  build: { sourcemap: true },
+  build: { target: "es2022", sourcemap: true },
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}", "dev/**/*.test.{ts,tsx}"],

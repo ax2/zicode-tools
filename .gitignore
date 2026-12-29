@@ -99,3 +99,6 @@ target/
 /sdk/public/native/workspace/workspace-mode.d.ts
 /sdk/public/native/workspace/workspace-mode.js
 /sdk/public/ui/inert-document.js
+
+/sdk/standalone-settings.ts
+/sdk/standalone-settings-server.js

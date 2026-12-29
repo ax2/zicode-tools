@@ -1,3 +1,4 @@
+import { objectError } from "./tool-contracts";
 import { parseToolJson } from "./tool-json-input";
 
 export const tableFileFormats = ["csv", "tsv", "json"] as const;
@@ -115,6 +116,8 @@ export async function readManualToolFile(
   if (target === "json-object") {
     const parsed = parseToolJson(text.trim(), "object");
     if ("error" in parsed) throw Error(parsed.error);
+    const error = objectError(parsed.value);
+    if (error) throw Error(error);
   }
 
   if (fixedFormat) return { [jsonField ?? "text"]: text };

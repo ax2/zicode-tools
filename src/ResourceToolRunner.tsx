@@ -1,3 +1,5 @@
+import { toolContract } from "./tool-contracts";
+import { mountResourceInputs } from "./resource-inputs";
 import { useEffect, useRef } from "react";
 import { createDirectoryResourceRunner } from "@zicode/studio-sdk/tools/runner";
 import type { ToolAccessScope, ToolAccessStore } from "@zicode/studio-sdk/tools";
@@ -26,7 +28,15 @@ export function ResourceToolRunner({ tool, detail, api, getTarget, scope, access
       return JSON.stringify(target) === signature && target?.workspaceId === workspaceId && (target?.sceneId ?? "programming") === sceneId ? target : null;
     };
     const create = (container: HTMLDivElement) => {
-    const runner = createDirectoryResourceRunner({ container, tool, detail, gateway: api, getTarget: currentTarget, receiveNoteDraft,
+    const mountInputs = toolContract(tool, detail) === "regex-review"
+      ? async (element: HTMLElement, schema: unknown) => {
+          // The SDK also mounts transfer receivers. Only the original parameter form has this contract.
+          await Promise.resolve();
+          const form = mountResourceInputs(element, schema, schema === detail.capability.inputSchema ? "regex-review" : undefined);
+          return { ...form, destroy: () => queueMicrotask(() => form.destroy()) };
+        }
+      : undefined;
+    const runner = createDirectoryResourceRunner({ container, tool, detail, gateway: api, getTarget: currentTarget, receiveNoteDraft, mountInputs,
       onBusy: (busy: boolean) => { if (active) { session?.reportBusy(busy); if (mounted) callbacks.current.onBusy?.(busy); } },
       onSuccess: async () => {
         if (!active || !accessStore || !currentTarget()) return;

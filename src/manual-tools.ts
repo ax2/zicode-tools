@@ -37,7 +37,7 @@ export interface ToolPage { items: DirectoryItem[]; total: number; revision: str
 export interface ToolDetail {
   resourceInputProfile?: string | null;
   pluginId: string; version: string; revision: string; enabled: boolean;
-  capability: { id: string; inputSchema: unknown; resourceInputMax?: number; resourceInputMin?: number; resourceInputLabels?: string[] };
+  capability: { id: string; inputSchema: unknown; executionProfile?: string; resourceInputMax?: number; resourceInputMin?: number; resourceInputLabels?: string[] };
   permissions: { name: string; reason: string; required: boolean; granted: boolean }[];
 }
 export interface ManualToolApi extends Partial<ResultActionsGateway>, Partial<ManualCallApi> {

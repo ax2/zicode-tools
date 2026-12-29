@@ -11,6 +11,7 @@ import { FileImportButton } from "./FileImportButton";
 import { WorkbenchDraftFileActions } from "./WorkbenchDraftFileActions";
 import { type ManualTool, type ManualToolApi, type ToolDetail, type ToolFileOffer, manualToolError, supportsResultActions, toolDraftContract } from "./manual-tools";
 import { toolFields, prepareToolInput } from "./manual-tool-fields";
+import { contractHint, prepareContractInput, toolContract, unresolvedTime } from "./tool-contracts";
 import { ManualToolInput } from "./ManualToolInput";
 import { ManualToolInformation } from "./ManualToolInformation";
 import { ManualToolResultActions } from "./ManualToolResultActions";
@@ -218,7 +219,9 @@ export function ManualToolDetailView({ tool, revision, api, scope, accessStore, 
   }, [detailOwner]);
   const fields = detail ? toolFields(detail.capability.inputSchema) : null;
   const permissionNeeded = detail?.permissions.some(permission => permission.required && permission.name !== "pi.tools.register");
-  const supported = detail && fields && tool.runtime !== "builtin" && !permissionNeeded;
+  const contract = toolContract(tool, detail);
+  const hint = contractHint(contract);
+  const supported = contract !== "receiver" && detail && fields && tool.runtime !== "builtin" && !permissionNeeded;
   useEffect(() => { if (focusInitialDraft && initialDraft && supported) formRef.current?.focus({ preventScroll: true }); }, [focusInitialDraft, initialDraft, supported]);
   const hostResourceProfile = hostResourceReceivers.get(`${tool.pluginId}/${tool.capabilityId}`);
   const resourceTool = (detail?.resourceInputProfile === "resource.wasi.input.draft2" && tool.runtime === "wasi") ||
@@ -251,9 +254,7 @@ export function ManualToolDetailView({ tool, revision, api, scope, accessStore, 
   const diffFileTargets = textDiff ? textDiffFileTargets : jsonDiff ? jsonDiffFileTargets : null;
   const jsonSchema = tool.pluginId === "com.zicode.devtools.json-schema" && tool.capabilityId === "devtools.json-schema.validate";
   const enabledWasi = tool.runtime === "wasi" && detail?.enabled && detail.version === tool.version;
-  const jsonObject = enabledWasi && tool.version === "0.1.1" && tool.pluginId === "com.zicode.devtools.json-object" &&
-    tool.capabilityId === "devtools.json.object.inspect" && detail.pluginId === tool.pluginId &&
-    detail.capability.id === tool.capabilityId && fields?.length === 1 &&
+  const jsonObject = enabledWasi && contract === "inspect" && fields?.length === 1 &&
     fields[0].key === "value" && fields[0].kind === "object" && fields[0].required;
   const textField = fields?.find(field => field.key === "text" && field.kind === "string");
   const boundedTextTool = enabledWasi && textField?.maxLength === 8192;
@@ -484,7 +485,7 @@ export function ManualToolDetailView({ tool, revision, api, scope, accessStore, 
 
   async function execute() {
     if (!supported || editingLocked || !detail?.enabled || call.supported === null) return;
-    const prepared = prepareToolInput(fields, values);
+    const prepared = prepareContractInput(contract, fields, values);
     const owner = draftOwner.current;
     const sequence = ++executionSequence.current;
     const isLatest = () => alive.current && sequence === executionSequence.current;
@@ -504,6 +505,11 @@ export function ManualToolDetailView({ tool, revision, api, scope, accessStore, 
       const outcome = asciiBanner ? asciiBannerResult(response.result) : symbolSearch ? symbolSearchResult(response.result) :
         manualToolResult(response.result, jsonObject ? { reference: response.resultRef } : undefined);
       const wire = response.result;
+      const timeError = outcome.successful && unresolvedTime(contract, wire);
+      if (timeError) {
+        setResult({ successful: false, text: "", raw: outcome.raw, errorMessage: timeError });
+        return;
+      }
       const declared = wire !== null && typeof wire === "object" && "contractVersion" in wire &&
         wire.contractVersion === "1.0.0-rc.1";
       const validTextOutput = asciiBanner ? outcome.asciiBanner !== undefined :
@@ -571,8 +577,8 @@ export function ManualToolDetailView({ tool, revision, api, scope, accessStore, 
     {stale && onReload && <button type="button" className="ui-button ui-button--secondary"
       disabled={editingLocked || resourceBusy || reloading} onClick={() => {
         setReloading(true);
-        const contract = detail && supported ? toolDraftContract(tool, detail, revision) : null;
-        const seed = contract ? { contract, read: () => alive.current ? latestValues.current : undefined } : undefined;
+        const draftContract = detail && supported ? toolDraftContract(tool, detail, revision) : null;
+        const seed = draftContract ? { contract: draftContract, read: () => alive.current ? latestValues.current : undefined } : undefined;
         void onReload(seed).catch(reason => { if (alive.current) setError(manualToolError(reason)); })
           .finally(() => { if (alive.current) setReloading(false); });
       }}>{t(reloading ? "Reloading tool details…" : "Reload tool details")}</button>}
@@ -582,7 +588,8 @@ export function ManualToolDetailView({ tool, revision, api, scope, accessStore, 
     </div>}
     <div className={hasInputForm ? "tool-detail-workspace tool-detail-workspace--paired" : "tool-detail-workspace"}>
     {detail && <>
-      {resourceTool ? <ResourceToolRunner tool={tool} detail={detail} api={api} getTarget={getResourceTarget} scope={scope}
+      {hint && contract !== "zones-array" && contract !== "inspect" && <p className="tool-center-source">{hint}</p>}
+      {contract === "receiver" ? null : resourceTool ? <ResourceToolRunner tool={tool} detail={detail} api={api} getTarget={getResourceTarget} scope={scope}
         accessStore={accessStore} onBusy={setResourceBusy} onRecentChange={onRecentChange} session={resourceSession} receiveNoteDraft={receiveNoteDraft} fileOffer={fileOffer} /> : supported ? <form className="ui-panel tool-detail-pane" ref={formRef} tabIndex={-1} aria-label={t("Tool inputs")} onSubmit={event => { event.preventDefault(); void execute(); }}>
         <h3>{t("Tool inputs")}</h3>
         {(singleFileTarget || documentFileButtons.length > 0 || tableMerge || ownsUndo) && <div className="ui-toolbar">
@@ -612,6 +619,7 @@ export function ManualToolDetailView({ tool, revision, api, scope, accessStore, 
           return <ManualToolInput key={field.key} id={`${detailId}-${field.key}`}
             field={label ? { ...field, label: t(label) } : field} value={values[field.key]} choiceLabels={sqlOption?.choices}
             disabled={editingLocked} invalid={invalidField === field.key}
+            structuredHint={(contract === "zones-array" && field.key === "targetZones") || jsonObject ? hint : undefined}
             compact={independentMerge && (field.key === "leftKey" || field.key === "rightKey")}
             onOmit={() => { setDraft(previous => { const next = { ...previous.values }; delete next[field.key]; return { values: next }; });
               if (invalidField === field.key) { setInvalidField(""); setError(""); } }}

@@ -1,15 +1,16 @@
-import { loadStudioSettings, addStudioSettingsButton } from "../sdk/standalone-settings";
+import { loadStudioSettings } from "../sdk/standalone-settings";
 import { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import { getLocale, setLocale } from "@zicode/studio-sdk/tools";
+import { getLocale } from "@zicode/studio-sdk/tools";
 import { mountToolCenter } from "../src/ToolCenterApp";
 import { mountQuickTools } from "../src/ToolLauncher";
 import { mountStandalone } from "./standalone";
+import { applyStartupLocale, LanguageControls } from "./language";
 import "./style.css";
 import "../tool-center.css";
 
 const studio = await loadStudioSettings();
-if (studio.locale) setLocale(studio.locale);
+applyStartupLocale(location.search, studio.locale);
 const native = import.meta.env.MODE === "native";
 const themes = ["night", "midnight", "dawn", "clean", "terracotta", "sage"];
 const html = document.documentElement;
@@ -29,11 +30,7 @@ function Controls({ notice }: { notice?: Notice }) {
       {themes.map((theme, i) => <option key={theme} value={theme}>{chinese
         ? ["深色", "午夜", "黎明", "浅色", "陶土", "鼠尾草"][i] : theme}</option>)}
     </select>
-    <button className="ui-button" onClick={() => {
-      setLocale(chinese ? "en" : "zh-CN");
-      renderControls();
-      app.refresh();
-    }}>{chinese ? "English" : "简体中文"}</button>
+    <LanguageControls onChange={() => { renderControls(); app.refresh(); }} />
     <dialog ref={modal} onClose={() => renderControls()} className="dev-dialog" aria-labelledby="dev-dialog-title">
       <h2 id="dev-dialog-title">{notice === "translation" ? label("翻译", "Translate") : label("当前调试插件", "Active test plugin")}</h2>
       {notice === "translation"
@@ -57,5 +54,4 @@ const app = mountStandalone({ mountToolCenter, mountQuickTools },
   document.getElementById("root")!, document.getElementById("quick-tools-anchor")!,
   native, renderControls);
 renderControls();
-const removeSettings = addStudioSettingsButton(document.querySelector(".dev-bar")!);
-import.meta.hot?.dispose(() => { removeSettings(); app.destroy(); controls.unmount(); });
+import.meta.hot?.dispose(() => { app.destroy(); controls.unmount(); });

@@ -6,6 +6,11 @@
 - 保持工具标识、收藏、输入与草稿协议兼容。所有宿主能力通过 Studio 适配器。未经验证的候选、个人数据与本机绝对路径不得提交。
 - 发布使用稳定版本和全新标签。不要修改已发布资产、桌面恢复目录或其他会话的工作。
 
+## ZiDevTools
+
+- 本仓统一维护 `zi-devtools/` 中的原生应用、Rust 核心、工具目录、插件、验证及打包脚本。遵循[统一开发说明](docs/UNIFIED.md)和[原生工程约定](zi-devtools/AGENTS.md)。涉及两端的同一需求使用一张本仓 Issue 和同一个 PR。
+- 修改原生工程请运行 `bun run verify:catalog`、`bun run test:desktop` 和对应的 Windows 工作流。原始发布与签名模板保持停用，未经单独安排不得迁移更新渠道、密钥或发布标签。
+
 ## 独立排期与交接
 
 - 本仓由工具中心独立会话负责。首读 [开发计划](docs/PLAN.md)、[跨机交接](docs/HANDOFF.md) 和 [README](README.md)。核对当前仓库、未提交工作和其他会话再开始。

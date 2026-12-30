@@ -1,5 +1,10 @@
 # AGENTS.md
 
+## Repository scope
+
+- Follow [the root instructions](../AGENTS.md) and [shared maintenance guide](../docs/UNIFIED.md). Use ax2/zicode-tools Issues and Studio Project #4 for all new work, including standalone features. Run Cargo and Python commands from this directory.
+- Native release instructions below apply only to explicitly authorized releases. Historical channel migration is pending.
+
 ## Project contract
 
 - This is a Windows-first, Rust-only desktop application. UI and service-management logic must remain in Rust.
@@ -7,7 +12,7 @@
 - The local-service YAML model and process-management code belong to this repository. Compatibility with an external project's private paths or configuration is not a product requirement.
 - Never copy credentials, tokens, cookies, private keys, or complete environment files into source, logs, tests, screenshots, or the technical archive.
 - Windows stage releases retain an unpacked runnable directory and EXE. Do not create ZIP archives unless explicitly requested.
-- Before a stage release, update the source README and the long-term archive at `C:\Users\ax2\Documents\技术博客\zi-devtools`.
+- Before a stage release, update the source README and approved release records.
 
 ## Verification
 

@@ -2,21 +2,30 @@ name: Authenticated delta preparation
 on:
   push:
     branches: [main]
+    paths: ['zi-devtools/**', '.github/workflows/zi-devtools-delta-updates.yml']
   pull_request:
+    paths: ['zi-devtools/**', '.github/workflows/zi-devtools-delta-updates.yml']
   workflow_dispatch:
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: zi-devtools
 jobs:
   windows:
     runs-on: windows-2022
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - uses: dtolnay/rust-toolchain@1.88.0
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "zi-devtools -> target"
       - name: Read actual previous release without execution
         id: baseline
         shell: pwsh

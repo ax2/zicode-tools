@@ -1,16 +1,24 @@
-name: CI
+name: ZiDevTools CI
 on:
+  workflow_dispatch:
   push:
     branches: [main]
+    paths: ['zi-devtools/**', '.github/workflows/zi-devtools-ci.yml']
   pull_request:
+    paths: ['zi-devtools/**', '.github/workflows/zi-devtools-ci.yml']
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: zi-devtools
 jobs:
   quality:
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -22,6 +30,8 @@ jobs:
         with:
           node-version: '24'
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "zi-devtools -> target"
       - run: python scripts/sync_tools.py --check
       - run: python scripts/verify_regex_vendor.py
       - run: python scripts/verify_studio_contract.py
@@ -32,6 +42,7 @@ jobs:
       - run: python scripts/sync_trace_plugin.py --check
       - run: python -m unittest discover -s scripts/tests -p test_plugin_proof.py
       - run: python -m unittest discover -s scripts/tests -p test_catalog_validation.py
+      - run: python -m unittest discover -s scripts -p test_provider_provenance.py
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: cargo test --workspace --locked

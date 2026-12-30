@@ -1,5 +1,7 @@
 # Zi DevTools
 
+本工程现由 [ZiCode Tools](../docs/UNIFIED.md) 统一维护。新需求和缺陷请提交到 [ax2/zicode-tools](https://github.com/ax2/zicode-tools/issues)。下方版本与发布记录沿用原 Windows 产品渠道。
+
 当前正式版本：**v0.82.0**（2026-10-20）。本次发布整理并验证了 0.82.0 开发周期内已实现的能力；规范工具目录包含 154 项，其中 92 项已实现、35 项开发中、27 项规划中。支持 Windows x64。
 
 日程与备忘、录屏教程辅助、截图和图片处理、计算器与时钟、Java/Django 诊断、文本与数据工作台、SQLite 和目录工具、知识库检索、Agent/MCP、本地服务管理、跨工具结果接力及更新和资源管理器集成，均以 [工具目录](docs/tools.md) 和 [版本说明](docs/release-notes.md) 中的状态为准。Studio 插件候选仍须单独完成 Host 验收，不计入已接受插件能力。

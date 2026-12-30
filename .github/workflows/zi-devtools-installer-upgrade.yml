@@ -2,21 +2,30 @@ name: Installer upgrade transactions
 on:
   push:
     branches: [main]
+    paths: ['zi-devtools/**', '.github/workflows/zi-devtools-installer-upgrade.yml']
   pull_request:
+    paths: ['zi-devtools/**', '.github/workflows/zi-devtools-installer-upgrade.yml']
   workflow_dispatch:
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: zi-devtools
 jobs:
   windows:
     runs-on: windows-2022
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - uses: dtolnay/rust-toolchain@1.88.0
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "zi-devtools -> target"
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'

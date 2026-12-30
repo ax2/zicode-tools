@@ -4,30 +4,35 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/mcp*.rs'
-      - 'tests/mcp*.rs'
-      - 'tests/fixtures/mcp*'
-      - 'scripts/verify-mcp-oauth.py'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - '.github/workflows/mcp-oauth-interop.yml'
+      - 'zi-devtools/src/mcp*.rs'
+      - 'zi-devtools/tests/mcp*.rs'
+      - 'zi-devtools/tests/fixtures/mcp*'
+      - 'zi-devtools/scripts/verify-mcp-oauth.py'
+      - 'zi-devtools/Cargo.toml'
+      - 'zi-devtools/Cargo.lock'
+      - '.github/workflows/zi-devtools-mcp-oauth-interop.yml'
   pull_request:
     paths:
-      - 'src/mcp*.rs'
-      - 'tests/mcp*.rs'
-      - 'tests/fixtures/mcp*'
-      - 'scripts/verify-mcp-oauth.py'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - '.github/workflows/mcp-oauth-interop.yml'
+      - 'zi-devtools/src/mcp*.rs'
+      - 'zi-devtools/tests/mcp*.rs'
+      - 'zi-devtools/tests/fixtures/mcp*'
+      - 'zi-devtools/scripts/verify-mcp-oauth.py'
+      - 'zi-devtools/Cargo.toml'
+      - 'zi-devtools/Cargo.lock'
+      - '.github/workflows/zi-devtools-mcp-oauth-interop.yml'
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: zi-devtools
 jobs:
   synthetic-oauth:
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -36,6 +41,8 @@ jobs:
           node-version: '22'
       - uses: dtolnay/rust-toolchain@1.88.0
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "zi-devtools -> target"
       - name: Install pinned development fixtures
         shell: pwsh
         run: |
@@ -55,5 +62,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: oauth-interop-results
-          path: oauth-interop-result.json
+          path: zi-devtools/oauth-interop-result.json
           if-no-files-found: error

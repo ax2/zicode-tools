@@ -1,0 +1,91 @@
+{
+  "evidenceFormat": "zi-devtools.operation-provenance/1",
+  "packageId": "com.zicode.devtools.timezone",
+  "packageVersion": "0.2.0",
+  "manifestSha256": "f6585ddfeda8fedee76a03937f37d40aaf514240ba575dea5772f595c1827cd9",
+  "catalogSha256": "91fe8fa4f32f88fcd7bd44c6df8e286cfb822c7b46028d437fa9511ebe6523d5",
+  "receiptSha256": "87cb65deea5985e2609e3ec697f70fbec7a0a06a5e97042b19bfcd8fe46e4a71",
+  "directoryIndexSha256": "8f8b5650739fc9030bf342ae540fa8ec045887f30ff1f9bd9e90619e43877aef",
+  "directoryIndexEncoding": {
+    "encoding": "UTF-8",
+    "objectKeyOrder": [
+      "path",
+      "size",
+      "sha256"
+    ],
+    "fileOrder": "path ascending",
+    "ensureAscii": false,
+    "separators": [
+      ",",
+      ":"
+    ],
+    "trailingNewline": false
+  },
+  "files": [
+    {
+      "path": "LICENSE",
+      "size": 1097,
+      "sha256": "9c2c89b705d4867136b15febaedc94a0ab4cfc32e98ad05f11abe8d837310732"
+    },
+    {
+      "path": "NOTICE",
+      "size": 221,
+      "sha256": "bdd557ef6f86457f14374556106c3584d9fa02ebcd5f31a9294077829b172238"
+    },
+    {
+      "path": "README.md",
+      "size": 1443,
+      "sha256": "5e35c486f35dbf4fdc71a675e46df0e2bd0307d25c73a00c6f483af7ce01a1ee"
+    },
+    {
+      "path": "catalog.json",
+      "size": 1164,
+      "sha256": "91fe8fa4f32f88fcd7bd44c6df8e286cfb822c7b46028d437fa9511ebe6523d5"
+    },
+    {
+      "path": "fixtures.json",
+      "size": 37142,
+      "sha256": "7efe6ed165321fe9ea953ce19b6f808a5734e4d96e7e7d21a2d713667296c1f5"
+    },
+    {
+      "path": "plugin.json",
+      "size": 8428,
+      "sha256": "f6585ddfeda8fedee76a03937f37d40aaf514240ba575dea5772f595c1827cd9"
+    },
+    {
+      "path": "provenance.json",
+      "size": 582,
+      "sha256": "f67c205bdb45ffb050aa9812f5311b5c40a5d4788f9d3e9a200191dd60d62705"
+    },
+    {
+      "path": "runtime/tools.wasm",
+      "size": 1131626,
+      "sha256": "e062f43af167831192e3aeadabac90ca9eb87185b5ef02e1e2b94c22ee9bea40"
+    },
+    {
+      "path": "views/main.html",
+      "size": 18150,
+      "sha256": "d54f388427288620210d8afd9a6be1901f884bc14863206ae514d49e9d1c3d63"
+    }
+  ],
+  "operations": [
+    {
+      "operationId": "devtools.timezone.check",
+      "sourceToolId": "time-zone",
+      "toolVersion": "0.1.3"
+    },
+    {
+      "operationId": "devtools.timezone.convert",
+      "sourceToolId": "time-zone",
+      "toolVersion": "0.1.3"
+    }
+  ],
+  "compressionPreflight": {
+    "algorithm": "raw DEFLATE level 6",
+    "maximumRatio": 200,
+    "risks": [],
+    "hostPackageValidationRequired": true
+  },
+  "publisherSignatureVerified": false,
+  "hostProfile": false
+}

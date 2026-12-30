@@ -3,39 +3,42 @@ on:
   push:
     branches: [main]
     paths:
-      - 'crates/zi-msi-actions/**'
-      - 'crates/zi-shell-core/**'
-      - 'scripts/explorer_msi_actions_smoke.py'
-      - 'scripts/explorer_visible_menu_probe.py'
-      - 'scripts/explorer_production_msi_smoke.py'
-      - 'scripts/verify_msi_menu_manifest.py'
-      - 'scripts/installer_ui_probe.py'
-      - 'examples/explorer_installed_menu.rs'
-      - 'packaging/windows.wxs'
-      - 'packaging/explorer.wxi'
-      - 'packaging/explorer-ui.wxi'
-      - '.github/workflows/explorer-msi-actions.yml'
-      - 'Cargo.lock'
-      - 'Cargo.toml'
+      - 'zi-devtools/crates/zi-msi-actions/**'
+      - 'zi-devtools/crates/zi-shell-core/**'
+      - 'zi-devtools/scripts/explorer_msi_actions_smoke.py'
+      - 'zi-devtools/scripts/explorer_visible_menu_probe.py'
+      - 'zi-devtools/scripts/explorer_production_msi_smoke.py'
+      - 'zi-devtools/scripts/verify_msi_menu_manifest.py'
+      - 'zi-devtools/scripts/installer_ui_probe.py'
+      - 'zi-devtools/examples/explorer_installed_menu.rs'
+      - 'zi-devtools/packaging/windows.wxs'
+      - 'zi-devtools/packaging/explorer.wxi'
+      - 'zi-devtools/packaging/explorer-ui.wxi'
+      - '.github/workflows/zi-devtools-explorer-msi-actions.yml'
+      - 'zi-devtools/Cargo.lock'
+      - 'zi-devtools/Cargo.toml'
   pull_request:
     paths:
-      - 'crates/zi-msi-actions/**'
-      - 'crates/zi-shell-core/**'
-      - 'scripts/explorer_msi_actions_smoke.py'
-      - 'scripts/explorer_visible_menu_probe.py'
-      - 'scripts/explorer_production_msi_smoke.py'
-      - 'scripts/verify_msi_menu_manifest.py'
-      - 'scripts/installer_ui_probe.py'
-      - 'examples/explorer_installed_menu.rs'
-      - 'packaging/windows.wxs'
-      - 'packaging/explorer.wxi'
-      - 'packaging/explorer-ui.wxi'
-      - '.github/workflows/explorer-msi-actions.yml'
-      - 'Cargo.lock'
-      - 'Cargo.toml'
+      - 'zi-devtools/crates/zi-msi-actions/**'
+      - 'zi-devtools/crates/zi-shell-core/**'
+      - 'zi-devtools/scripts/explorer_msi_actions_smoke.py'
+      - 'zi-devtools/scripts/explorer_visible_menu_probe.py'
+      - 'zi-devtools/scripts/explorer_production_msi_smoke.py'
+      - 'zi-devtools/scripts/verify_msi_menu_manifest.py'
+      - 'zi-devtools/scripts/installer_ui_probe.py'
+      - 'zi-devtools/examples/explorer_installed_menu.rs'
+      - 'zi-devtools/packaging/windows.wxs'
+      - 'zi-devtools/packaging/explorer.wxi'
+      - 'zi-devtools/packaging/explorer-ui.wxi'
+      - '.github/workflows/zi-devtools-explorer-msi-actions.yml'
+      - 'zi-devtools/Cargo.lock'
+      - 'zi-devtools/Cargo.toml'
   workflow_dispatch:
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: zi-devtools
 jobs:
   windows:
     runs-on: windows-2022
@@ -46,11 +49,15 @@ jobs:
         mode: [standalone, outer-rollback, outer-commit, real-payload, shell-invocation, explorer-visible, production-upgrade]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - uses: dtolnay/rust-toolchain@1.88.0
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "zi-devtools -> target"
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
@@ -84,7 +91,7 @@ jobs:
           New-Item -ItemType Directory -Path target/release -Force | Out-Null
           Copy-Item target/debug/ZiDevTools.exe,target/debug/ZiDevToolsMcp.exe,target/debug/zi_msi_actions.dll -Destination target/release
           $baseline = Join-Path $env:RUNNER_TEMP 'zi-public-v0.81.0'
-          gh release download v0.81.0 --repo $env:GITHUB_REPOSITORY --dir $baseline
+          gh release download v0.81.0 --repo ax2/zi-devtools --dir $baseline
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "ZI_PUBLIC_MSI_BASELINE=$baseline" >> $env:GITHUB_ENV
       - name: Candidate lifecycle verification

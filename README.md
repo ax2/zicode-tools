@@ -56,9 +56,13 @@ node node_modules/vitest/vitest.mjs run --maxWorkers=2 --minWorkers=1 --testTime
 
 这些外部资料只供本轮验收使用。不要把可执行文件、额外候选、回执日志或本机路径提交到仓库。
 
-## 引入 ZiDevTools 工具
+## 维护 ZiDevTools
 
-按需选择 [ZiDevTools](https://github.com/ax2/zi-devtools) 的独立候选包。保留原许可、NOTICE、来源、版本、测试样例和逐文件校验收据。先核对包身份与文件清单，再测试成功和失败输入、权限、资源上限及结果展示。桌面安装与授权单独验收，沿用稳定的插件和能力标识。不要直接读取兄弟仓库的工作目录或跟随其开发分支。
+[统一开发与验证](docs/UNIFIED.md) · [Windows 应用](zi-devtools/README.md) · [工具目录](zi-devtools/docs/tools.md)
+
+工具中心独立会话在同一个 Issue 和 PR 中维护界面、原生实现、插件及其证据。根目录提供 `bun run dev:desktop`、`bun run verify:catalog`、`bun run test:desktop` 和 `bun run verify:all`。
+
+从本仓 `zi-devtools/` 按需构建独立候选包。保留原许可、NOTICE、来源、版本、测试样例和逐文件校验收据。先核对包身份与文件清单，再测试成功和失败输入、权限、资源上限及结果展示。桌面安装与授权单独验收，沿用稳定的插件和能力标识。不要直接读取兄弟仓库的工作目录或跟随其开发分支。
 
 当前插件模式只运行仓库内固定的 [Compare 样例](tests/fixtures/devtools-compare-precise/compare-0.1.1-candidate-01)。这是未签名的开发样例，未获桌面安装授权。另一个 Diagnostics 样例仅提供测试清单及署名。应用代码采用 [MIT 许可](LICENSE)，样例按各自目录的许可分发。
 

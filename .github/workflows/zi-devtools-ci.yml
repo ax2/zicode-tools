@@ -42,7 +42,7 @@ jobs:
       - run: python scripts/sync_trace_plugin.py --check
       - run: python -m unittest discover -s scripts/tests -p test_plugin_proof.py
       - run: python -m unittest discover -s scripts/tests -p test_catalog_validation.py
-      - run: python -m unittest discover -s scripts -p test_provider_provenance.py
+      - run: python -m unittest discover -s scripts -p 'test_provider_*.py'
       - run: python scripts/sync_markdown_plugin.py --check
       - run: python scripts/sync_image_metadata_plugin.py --check
       - run: python -m unittest discover -s scripts/tests -p test_source_plugins.py

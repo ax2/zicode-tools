@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 2,
+  "id": "com.zicode.devtools.random",
+  "name": "ZiDevTools 随机字符串",
+  "displayName": "ZiDevTools 随机字符串",
+  "description": "安全随机与明确非安全的可复现测试字符串；完整长度、数量、字符集和u64种子范围。",
+  "version": "0.1.0",
+  "publisher": "zicode",
+  "license": "MIT",
+  "engines": {
+    "zicode": ">=0.5.3 <1.0.0",
+    "pluginApi": "^1.0.0"
+  },
+  "requiredProfiles": {
+    "tool.directory.v1": "=1.0.0-preview.1",
+    "output.schema.v1": "=1.0.0-rc.1"
+  },
+  "activationEvents": [
+    "onCapability:devtools.random.secure",
+    "onCapability:devtools.random.seeded"
+  ],
+  "runtime": {
+    "wasi": "runtime/tools.wasm"
+  },
+  "contributes": {
+    "activities": [],
+    "views": [],
+    "commands": [],
+    "capabilities": [
+      {
+        "id": "devtools.random.secure",
+        "title": "安全随机字符串",
+        "description": "使用系统安全随机源生成字符串；seed不参与生成。长度1–256、数量1–100，字符集去重排序后2–256个非空白、非控制字符。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "length": {
+              "type": "integer",
+              "title": "每条长度",
+              "minimum": 1,
+              "maximum": 256,
+              "default": 24
+            },
+            "count": {
+              "type": "integer",
+              "title": "生成数量",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 5
+            },
+            "alphabet": {
+              "type": "string",
+              "title": "字符集（去重后2–256个非空白字符）",
+              "maxLength": 8192,
+              "default": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
+            },
+            "seed": {
+              "type": "string",
+              "title": "测试种子（安全模式忽略）",
+              "maxLength": 20,
+              "default": "42"
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxResultBytes": 131072,
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "random",
+            "随机",
+            "随机字符串",
+            "seed",
+            "测试数据",
+            "随机种子"
+          ],
+          "description": "使用系统安全随机源生成字符串；seed不参与生成。长度1–256、数量1–100，字符集去重排序后2–256个非空白、非控制字符。"
+        }
+      },
+      {
+        "id": "devtools.random.seeded",
+        "title": "可复现随机字符串",
+        "description": "相同参数和种子生成相同测试数据；不得用作密码或令牌。种子为0至18446744073709551615的十进制文本，保留全部64位。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "length": {
+              "type": "integer",
+              "title": "每条长度",
+              "minimum": 1,
+              "maximum": 256,
+              "default": 24
+            },
+            "count": {
+              "type": "integer",
+              "title": "生成数量",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 5
+            },
+            "alphabet": {
+              "type": "string",
+              "title": "字符集（去重后2–256个非空白字符）",
+              "maxLength": 8192,
+              "default": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
+            },
+            "seed": {
+              "type": "string",
+              "title": "测试种子（安全模式忽略）",
+              "maxLength": 20,
+              "default": "42"
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxResultBytes": 131072,
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "random",
+            "随机",
+            "随机字符串",
+            "seed",
+            "测试数据",
+            "随机种子"
+          ],
+          "description": "相同参数和种子生成相同测试数据；不得用作密码或令牌。种子为0至18446744073709551615的十进制文本，保留全部64位。"
+        }
+      }
+    ],
+    "piTools": [
+      {
+        "name": "devtools_random_secure",
+        "title": "安全随机字符串",
+        "description": "使用系统安全随机源生成字符串；seed不参与生成。长度1–256、数量1–100，字符集去重排序后2–256个非空白、非控制字符。",
+        "capability": "devtools.random.secure",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "length": {
+              "type": "integer",
+              "title": "每条长度",
+              "minimum": 1,
+              "maximum": 256,
+              "default": 24
+            },
+            "count": {
+              "type": "integer",
+              "title": "生成数量",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 5
+            },
+            "alphabet": {
+              "type": "string",
+              "title": "字符集（去重后2–256个非空白字符）",
+              "maxLength": 8192,
+              "default": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
+            },
+            "seed": {
+              "type": "string",
+              "title": "测试种子（安全模式忽略）",
+              "maxLength": 20,
+              "default": "42"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_random_seeded",
+        "title": "可复现随机字符串",
+        "description": "相同参数和种子生成相同测试数据；不得用作密码或令牌。种子为0至18446744073709551615的十进制文本，保留全部64位。",
+        "capability": "devtools.random.seeded",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "length": {
+              "type": "integer",
+              "title": "每条长度",
+              "minimum": 1,
+              "maximum": 256,
+              "default": 24
+            },
+            "count": {
+              "type": "integer",
+              "title": "生成数量",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 5
+            },
+            "alphabet": {
+              "type": "string",
+              "title": "字符集（去重后2–256个非空白字符）",
+              "maxLength": 8192,
+              "default": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
+            },
+            "seed": {
+              "type": "string",
+              "title": "测试种子（安全模式忽略）",
+              "maxLength": 20,
+              "default": "42"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "permissions": {
+    "required": [],
+    "optional": [
+      {
+        "name": "pi.tools.register",
+        "reason": "允许将随机字符串注册到本机AI工具目录。"
+      }
+    ]
+  }
+}

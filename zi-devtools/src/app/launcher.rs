@@ -702,7 +702,7 @@ impl DevToolsApp {
                     ui.style_mut().visuals.override_text_color = Some(self.colors.text);
                     ui.style_mut().visuals.selection.bg_fill = self.colors.accent;
                     ui.style_mut().visuals.selection.stroke =
-                        egui::Stroke::new(1.0, Color32::WHITE);
+                        egui::Stroke::new(1.0_f32, Color32::WHITE);
                     ui.style_mut().spacing.button_padding = egui::vec2(10.0, 6.0);
                     ui.style_mut().spacing.item_spacing = egui::vec2(8.0, 8.0);
                     ui.style_mut().visuals.widgets.inactive.weak_bg_fill = self.colors.card;
@@ -1197,7 +1197,7 @@ impl DevToolsApp {
                             egui::Frame::new()
                                 .fill(panel_bg)
                                 .inner_margin(20.0)
-                                .stroke(egui::Stroke::new(1.0, panel_surface)),
+                                .stroke(egui::Stroke::new(1.0_f32, panel_surface)),
                         )
                         .show(panel, &mut panel_contents);
                 }
@@ -1209,7 +1209,7 @@ impl DevToolsApp {
                             egui::Frame::new()
                                 .fill(panel_bg)
                                 .inner_margin(20.0)
-                                .stroke(egui::Stroke::new(1.0, panel_surface)),
+                                .stroke(egui::Stroke::new(1.0_f32, panel_surface)),
                         )
                         .show(panel, panel_contents);
                 }

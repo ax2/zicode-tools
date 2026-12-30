@@ -176,7 +176,7 @@ impl State {
                         let next = next_valid
                             .map(|value| value.format("%Y-%m-%d %H:%M").to_string())
                             .unwrap_or_else(|| "—".into());
-                        ui.colored_label(ui.visuals().warn_fg_color, format!("该时间因夏令时开始而不存在；附近有效时间：之前 {previous}，之后 {next}"));
+                        ui.colored_label(ui.visuals().warn_fg_color, format!("该时间因时区切换而不存在；附近有效时间：之前 {previous}，之后 {next}"));
                     }
                 }
             }

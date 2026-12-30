@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>时区工作台</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--text:#182638;--muted:#526279;--line:#dce2eb;--accent:#245fc5;--soft:#edf3ff;--error:#a22135;--space:16px}
+@media(prefers-color-scheme:dark){:root{--bg:#131b27;--panel:#1c2737;--text:#eef3fb;--muted:#afbdd0;--line:#3d4b60;--accent:#94b9ff;--soft:#253957;--error:#ffafbb}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1080px;margin:auto;padding:24px}h1{margin:0;font-size:24px}h2{margin:0 0 12px;font-size:18px}p{margin:6px 0;color:var(--muted)}button,input,textarea{font:inherit;color:inherit}button{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 14px;cursor:pointer}button.primary{background:var(--accent);color:var(--panel);font-weight:650}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space);margin-top:20px}.panel{min-width:0;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}label{display:block;font-weight:600}input[type=text]{display:block;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;min-height:40px;margin:4px 0 12px}small{display:block;color:var(--muted)}.buttons{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.target-entry{display:flex;gap:8px;align-items:start}.target-entry input{min-width:0;margin:0}.targets{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}.targets li{display:flex;gap:8px;align-items:center;padding:6px 8px;background:var(--bg);border-radius:8px}.targets span{overflow-wrap:anywhere;min-width:0;flex:1}.targets button{min-height:30px;padding:2px 10px}.actions{margin:16px 0}.status{padding:12px 16px;border-radius:8px;background:var(--soft);margin:16px 0;overflow-wrap:anywhere}.status[data-error=true]{color:var(--error)}.choice{display:block;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:8px;font-weight:400}.choice input{margin-right:8px}.inspection{margin-top:16px}.table-wrap{max-width:100%;overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}th{color:var(--muted);font-weight:600}td:first-child{white-space:normal;min-width:140px;overflow-wrap:anywhere}.result-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.result-summary{margin:10px 0}.empty{padding:20px 0}details{margin-top:16px}summary{cursor:pointer;color:var(--muted)}textarea{width:100%;min-height:160px;max-height:300px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}dialog{max-width:min(440px,calc(100vw - 32px));background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:24px}dialog::backdrop{background:#0006}dialog .buttons{justify-content:flex-end;margin-top:16px}footer{font-size:12px;margin-top:16px;color:var(--muted)}@media(max-width:700px){main{padding:16px 12px}.grid{grid-template-columns:1fr;gap:12px;margin-top:14px}.panel{padding:16px}th,td{padding:8px}h1{font-size:22px}}
+</style>
+<main>
+<header><h1>时区工作台</h1><p>安排跨时区时间，明确处理夏令时重复和缺失的时刻。</p></header>
+<div class="grid">
+<section class="panel"><h2>来源时间</h2><label for="local-time">日期与时间</label><input id="local-time" type="text" placeholder="例如 2026-11-01 01:30" autocomplete="off" aria-describedby="time-help"><small id="time-help">格式：YYYY-MM-DD HH:MM，可填写秒。不含 UTC 偏移。</small><label for="source-zone">来源时区</label><input id="source-zone" type="text" list="zone-suggestions" value="Asia/Shanghai" autocomplete="off"><button id="check" disabled>检查本地时间</button><section id="inspection" class="inspection" hidden aria-label="本地时间检查"><p id="inspection-summary"></p><div id="choices" role="radiogroup" aria-label="重复时刻的选择"></div><p id="gap-hint" hidden></p></section></section>
+<section class="panel"><h2>目的时区 <span id="target-count">2 / 8</span></h2><label for="target-zone">添加 IANA 时区</label><div class="target-entry"><input id="target-zone" type="text" list="zone-suggestions" placeholder="例如 America/New_York" autocomplete="off"><button id="add" type="button">添加</button></div><small>可从建议中选择，也可填写其他 IANA 时区名称。</small><ul id="targets" class="targets" aria-label="目的时区列表"></ul></section>
+</div>
+<datalist id="zone-suggestions"><option value="Asia/Shanghai"><option value="Asia/Tokyo"><option value="Asia/Kathmandu"><option value="Europe/London"><option value="Europe/Paris"><option value="Europe/Berlin"><option value="America/New_York"><option value="America/Los_Angeles"><option value="Australia/Lord_Howe"><option value="Pacific/Apia"><option value="UTC"></datalist>
+<div class="buttons actions"><button id="convert" class="primary" disabled>转换时间</button><button id="clear" type="button">清空</button><small>Ctrl + Enter 转换</small></div>
+<div id="status" class="status" role="status" aria-live="polite">正在连接 Studio…</div>
+<section class="panel" id="results" aria-label="转换结果"><div class="result-heading"><h2>各地时间</h2><button id="select-result" disabled>选中表格</button></div><p id="empty" class="empty">填写来源时间和目的时区后，点击“转换时间”。</p><div id="result-content" hidden><p id="result-summary" class="result-summary"></p><div class="table-wrap" id="table-wrap" tabindex="0" aria-label="多时区时间表格"><table id="result-table"><thead><tr><th scope="col">时区</th><th scope="col">当地日期与时间</th><th scope="col">UTC 偏移</th><th scope="col">缩写</th></tr></thead><tbody id="result-rows"></tbody></table></div><details><summary>查看原始结果</summary><textarea id="raw" readonly aria-label="原始结果" spellcheck="false"></textarea></details></div></section>
+<footer>离线计算，不读取系统时区、不联网或调用模型。规则来自固定时区数据版本。输入保留在当前窗口；改动后需重新计算。</footer>
+<dialog id="clear-dialog" aria-labelledby="clear-title"><h2 id="clear-title">清空输入和结果？</h2><p>将恢复默认来源和目的时区。此操作不会修改笔记或文件。</p><div class="buttons"><button id="clear-cancel">取消</button><button id="clear-confirm">清空</button></div></dialog>
+</main>
+<script>
+(() => {
+  'use strict';
+  class ViewError extends Error {}
+  const $=id=>document.getElementById(id), bytes=text=>new TextEncoder().encode(text).length;
+  const defaults=['Europe/London','America/New_York'];
+  let targets=[...defaults],sdk,ready=false,busy=false,revision=0,choice=null,inspection=null,result=null,disposed=false;
+  const sourceKey=()=>JSON.stringify([$('local-time').value.trim(),$('source-zone').value.trim()]);
+  function status(text,error=false){$('status').textContent=text;$('status').dataset.error=String(error)}
+  function controls(){
+    $('check').disabled=!ready||busy||!$('local-time').value.trim();$('convert').disabled=!ready||busy||!$('local-time').value.trim()||targets.length===0;
+    $('add').disabled=targets.length>=8; $('target-count').textContent=`${targets.length} / 8`;
+    $('check').textContent=busy?'正在计算…':'检查本地时间';$('convert').textContent=busy?'正在计算…':'转换时间';$('select-result').disabled=result===null;$('clear').disabled=busy;
+  }
+  function dirty(){try{sdk?.setDirty($('local-time').value!==''||$('source-zone').value!=='Asia/Shanghai'||$('target-zone').value!==''||JSON.stringify(targets)!==JSON.stringify(defaults))}catch{}}
+  function clearResult(){result=null;$('result-content').hidden=true;$('empty').hidden=false;$('result-rows').replaceChildren();$('raw').value=''}
+  function changed(sourceChanged=false){revision++;clearResult();if(sourceChanged){inspection=null;choice=null;$('inspection').hidden=true;$('choices').replaceChildren()}dirty();controls();if(ready)status(busy?'输入已改变，将忽略本次旧结果。':'输入已改变，请重新计算。')}
+  function renderTargets(){
+    $('targets').replaceChildren();targets.forEach((zone,index)=>{const li=document.createElement('li'),name=document.createElement('span'),remove=document.createElement('button');name.textContent=zone;remove.textContent='移除';remove.type='button';remove.setAttribute('aria-label',`移除 ${zone}`);remove.addEventListener('click',()=>{targets.splice(index,1);renderTargets();changed()});li.append(name,remove);$('targets').append(li)});controls();
+  }
+  function addTarget(){
+    const value=$('target-zone').value.trim();if(!value){status('请填写目的时区名称。',true);return}
+    if(bytes(value)>128||bytes([...targets,value].join('\n'))>1024){status('时区名称或列表过长，请缩短后重试。',true);return}
+    if(targets.length>=8){status('最多添加 8 个目的时区。',true);return}
+    if(targets.includes(value)){status('该目的时区已在列表中。',true);return}
+    targets.push(value);$('target-zone').value='';renderTargets();changed();$('target-zone').focus();
+  }
+  function input(){
+    const localTime=$('local-time').value.trim(),sourceZone=$('source-zone').value.trim();
+    if(!localTime||!sourceZone)throw new ViewError('请填写来源日期时间和 IANA 时区。');
+    if(bytes(localTime)>64||bytes(sourceZone)>128)throw new ViewError('来源时间最多 64 字节，时区名称最多 128 字节。');
+    return {localTime,sourceZone};
+  }
+  const text=(value,max)=>typeof value==='string'&&bytes(value)<=max&&value.length>0;
+  function responseData(response){
+    if(!response||response.contractVersion!=='1.0.0-rc.1'||typeof response.ok!=='boolean'||bytes(JSON.stringify(response))>49152)throw new ViewError('工具返回了无法识别的结果，请重试。');
+    if(!response.ok){if(!response.error||!text(response.error.message,1024))throw new ViewError('工具未能完成，请检查输入。');throw new ViewError(response.error.message)}
+    if(response.error!==null||typeof response.data?.text!=='string'||bytes(response.data.text)>49152)throw new ViewError('工具结果不完整，请重试。');
+    return JSON.parse(response.data.text);
+  }
+  function validateCheck(value,source){
+    if(!value||value.sourceZone!==source||!text(value.localTime,64))throw new ViewError('本地时间检查结果无效。');
+    const r=value.result,candidate=c=>c&&text(c.utc,64)&&text(c.offset,16)&&text(c.abbreviation,64);
+    if(!r||(r.status==='unique'?!candidate(r.candidate):r.status==='ambiguous'?!candidate(r.earlier)||!candidate(r.later):r.status==='nonexistent'?![r.previousValid,r.nextValid].every(v=>v===null||text(v,64)):true))throw new ViewError('本地时间检查结果无效。');
+    return value;
+  }
+  function showCheck(value){
+    inspection=value;$('inspection').hidden=false;$('choices').replaceChildren();$('gap-hint').hidden=true;
+    const r=value.result;
+    if(r.status==='unique')$('inspection-summary').textContent=`该本地时间唯一，对应 UTC ${r.candidate.utc}（${r.candidate.offset}，${r.candidate.abbreviation}）。`;
+    else if(r.status==='nonexistent'){$('inspection-summary').textContent='该本地时间不存在，不能直接转换。';$('gap-hint').hidden=false;$('gap-hint').textContent=`附近有效分钟：之前 ${r.previousValid??'无'}；之后 ${r.nextValid??'无'}。原输入保持不变。`}
+    else{
+      $('inspection-summary').textContent='该本地时间出现两次，请明确选择较早或较晚的时刻。';
+      for(const [key,title] of [['earlier','较早时刻'],['later','较晚时刻']]){const item=r[key],label=document.createElement('label'),radio=document.createElement('input'),description=document.createElement('span');label.className='choice';radio.type='radio';radio.name='ambiguous-time';radio.value=title;radio.checked=choice===title;description.textContent=`${title} · UTC ${item.utc} · ${item.offset} ${item.abbreviation}`;radio.addEventListener('change',()=>{if(radio.checked){choice=title;changed();status('已选择重复时刻，请点击“转换时间”。')}});label.append(radio,description);$('choices').append(label)}
+    }
+  }
+  function showConversion(value,raw,source,expected){
+    if(!value||value.sourceZone!==source||!text(value.sourceLocal,64)||!text(value.sourceOffset,16)||!text(value.utc,64)||!Array.isArray(value.targets)||value.targets.length!==expected.length||value.targets.length>8||value.targets.some((row,i)=>row?.zone!==expected[i]||!text(row.localTime,64)||!text(row.offset,16)||!text(row.abbreviation,64)))throw new ViewError('时区转换结果不完整，请重试。');
+    const rows=document.createDocumentFragment();for(const row of value.targets){const tr=document.createElement('tr');for(const value of [row.zone,row.localTime,row.offset,row.abbreviation]){const td=document.createElement('td');td.textContent=value;tr.append(td)}rows.append(tr)}
+    result=value;$('result-rows').replaceChildren(rows);$('result-summary').textContent=`来源：${value.sourceLocal}（${value.sourceZone}，${value.sourceOffset}） · UTC ${value.utc}`;$('raw').value=raw;$('empty').hidden=true;$('result-content').hidden=false;controls();
+  }
+  async function invoke(kind,values){
+    let timer;try{return await Promise.race([sdk.capabilities.invoke('devtools.timezone.'+kind,values),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new ViewError('等待结果超时，请稍后重试。')),8000)})])}finally{clearTimeout(timer)}
+  }
+  async function run(convert){
+    if(!ready||busy||disposed)return;let values;try{values=input();if(convert&&targets.length===0)throw new ViewError('请至少添加一个目的时区。');if(convert&&$('target-zone').value.trim())throw new ViewError('目的时区尚未添加，请先点击“添加”或清空输入框。')}catch(error){status(error.message,true);return}
+    const stamp=revision,key=sourceKey(),selectedTargets=[...targets];busy=true;clearResult();controls();status('正在本地计算…');
+    try{
+      if(!inspection||inspection.sourceKey!==key){const response=await invoke('check',values);if(disposed||stamp!==revision)return;const checked=validateCheck(responseData(response),values.sourceZone);showCheck(checked);inspection.sourceKey=key}
+      if(!convert){status(inspection.result.status==='nonexistent'?'该时间不存在，已显示附近有效分钟。':'本地时间检查完成。');return}
+      if(inspection.result.status==='nonexistent'){status('该本地时间不存在，请修改来源时间后重试。',true);return}
+      if(inspection.result.status==='ambiguous'&&!choice){status('该本地时间出现两次，请先选择较早或较晚的时刻。',true);return}
+      const request={...values,targetZones:selectedTargets.join('\n'),...(choice?{ambiguity:choice}:{})},response=await invoke('convert',request);
+      if(disposed||stamp!==revision)return;const parsed=responseData(response);showConversion(parsed,response.data.text,values.sourceZone,selectedTargets);status(`转换完成，共 ${selectedTargets.length} 个目的时区。`);
+    }catch(error){if(!disposed&&stamp===revision)status(error instanceof ViewError&&text(error.message,1024)?error.message:'连接中断或工具未能完成，请检查插件状态后重试。',true)}
+    finally{busy=false;if(!disposed){controls();if(stamp!==revision)status('已忽略旧结果，请计算当前输入。')}}
+  }
+  $('local-time').addEventListener('input',()=>changed(true));$('source-zone').addEventListener('input',()=>changed(true));$('target-zone').addEventListener('input',dirty);$('add').addEventListener('click',addTarget);$('target-zone').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTarget()}});
+  $('check').addEventListener('click',()=>run(false));$('convert').addEventListener('click',()=>run(true));document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();void run(true)}});
+  $('select-result').addEventListener('click',()=>{if(!result)return;const range=document.createRange();range.selectNodeContents($('result-table'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);$('table-wrap').focus();status('表格已选中，可按 Ctrl+C 复制。')});
+  $('clear').addEventListener('click',()=>{if(!busy)$('clear-dialog').showModal()});$('clear-cancel').addEventListener('click',()=>{$('clear-dialog').close();$('clear').focus()});$('clear-confirm').addEventListener('click',()=>{$('local-time').value='';$('source-zone').value='Asia/Shanghai';$('target-zone').value='';targets=[...defaults];choice=null;inspection=null;$('inspection').hidden=true;$('choices').replaceChildren();renderTargets();changed(true);$('clear-dialog').close();$('local-time').focus();status('已清空输入和结果。')});
+  sdk=window.zicode;
+  sdk?.navigation?.onOpenTool?.(({capabilityId})=>{if(!['devtools.timezone.check','devtools.timezone.convert'].includes(capabilityId))return 'not_found';$('local-time').focus();return 'opened'});
+  sdk?.navigation?.onOpenViewOperation?.(({operationId})=>{if(operationId!=='devtools.timezone.workbench')return 'not_found';$('local-time').focus();return 'opened'});
+  window.addEventListener('pagehide',()=>{disposed=true;revision++});renderTargets();
+  (async()=>{try{if(!sdk)throw new ViewError('host');await sdk.ready();await sdk.context.get();if(disposed)return;ready=true;status('填写来源时间后即可检查或转换。');controls()}catch{status('未连接 Studio，请从工具入口重新打开。输入保持不变。',true)}})();
+})();
+</script></html>

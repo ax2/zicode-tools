@@ -1,0 +1,15 @@
+[package]
+name="zi-markdown-wasi"
+version="0.1.0"
+edition="2024"
+rust-version="1.88"
+license="MIT"
+[dependencies]
+anyhow="1.0"
+serde={version="1.0",features=["derive"]}
+serde_json="1.0"
+sha2="0.10"
+zi-markdown-core={path="../zi-markdown-core"}
+[[bin]]
+name="zi-markdown-native"
+path="src/native.rs"

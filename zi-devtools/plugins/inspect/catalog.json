@@ -11,7 +11,7 @@
       "sourceToolId": "color",
       "toolId": "devtools.inspect.color.convert",
       "capabilityId": "devtools.inspect.color.convert",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "status": "candidate",
       "profile": "compute.wasi.v1",
       "title": "HEX / RGB / HSL"

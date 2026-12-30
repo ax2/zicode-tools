@@ -1,0 +1,10 @@
+[package]
+name="zi-cron-wasi"
+version="0.1.0"
+edition="2024"
+license="MIT"
+rust-version="1.88"
+[dependencies]
+zi-cron-core={path="../zi-cron-core"}
+serde={version="1.0",features=["derive"]}
+serde_json="1.0"

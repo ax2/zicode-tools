@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 2,
+  "id": "com.zicode.devtools.timezone",
+  "name": "ZiDevTools Timezone",
+  "displayName": "ZiDevTools 时区工作台",
+  "description": "离线时区工作台：目的时区列表、可读时间表格、重复时刻选择，使用同一已验证WASI核心。",
+  "version": "0.2.0",
+  "publisher": "zicode",
+  "license": "MIT",
+  "engines": {
+    "zicode": ">=0.5.3 <1.0.0",
+    "pluginApi": "^1.0.0"
+  },
+  "requiredProfiles": {
+    "tool.directory.v1": "=1.0.0-preview.1",
+    "output.schema.v1": "=1.0.0-rc.1",
+    "tool.open.v1": "=1.0.0-preview.1",
+    "view.operation.directory.v1": "=1.0.0-preview.1"
+  },
+  "activationEvents": [
+    "onView:devtools.timezone.main",
+    "onCapability:devtools.timezone.check",
+    "onCapability:devtools.timezone.convert"
+  ],
+  "runtime": {
+    "wasi": "runtime/tools.wasm"
+  },
+  "contributes": {
+    "activities": [
+      {
+        "id": "devtools.timezone",
+        "title": "时区工作台",
+        "order": 872
+      }
+    ],
+    "views": [
+      {
+        "id": "devtools.timezone.main",
+        "activity": "devtools.timezone",
+        "location": "main",
+        "title": "时区工作台",
+        "entry": "views/main.html"
+      }
+    ],
+    "capabilities": [
+      {
+        "id": "devtools.timezone.check",
+        "title": "本地时间有效性检查",
+        "description": "检查明确IANA时区的本地时间是否唯一、重复或不存在；显示两个重复候选，或前后有效分钟，不自动调整输入。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "localTime": {
+              "type": "string",
+              "title": "来源日期时间",
+              "description": "YYYY-MM-DD HH:MM 或 YYYY-MM-DD HH:MM:SS，不含UTC偏移。",
+              "maxLength": 64
+            },
+            "sourceZone": {
+              "type": "string",
+              "title": "来源时区（IANA 名称）",
+              "description": "例如 Asia/Shanghai、America/New_York；不读取系统时区。",
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "localTime",
+            "sourceZone"
+          ],
+          "additionalProperties": false
+        },
+        "maxResultBytes": 49152,
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "时区工作台",
+            "时区转换",
+            "IANA",
+            "timezone",
+            "夏令时",
+            "跨时区会议"
+          ],
+          "description": "检查明确IANA时区的本地时间是否唯一、重复或不存在；显示两个重复候选，或前后有效分钟，不自动调整输入。"
+        }
+      },
+      {
+        "id": "devtools.timezone.convert",
+        "title": "多时区时间转换",
+        "description": "将本地时间转换到最多8个IANA时区，每行一个；夏令时重复时刻需明确选择较早/较晚，不存在时间拒绝猜测。显示UTC、各地时间、偏移和缩写。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "localTime": {
+              "type": "string",
+              "title": "来源日期时间",
+              "description": "YYYY-MM-DD HH:MM 或 YYYY-MM-DD HH:MM:SS，不含UTC偏移。",
+              "maxLength": 64
+            },
+            "sourceZone": {
+              "type": "string",
+              "title": "来源时区（IANA 名称）",
+              "description": "例如 Asia/Shanghai、America/New_York；不读取系统时区。",
+              "maxLength": 128
+            },
+            "targetZones": {
+              "type": "string",
+              "title": "目的时区（每行一个，最多8个）",
+              "maxLength": 1024
+            },
+            "ambiguity": {
+              "type": "string",
+              "title": "重复时刻的选择",
+              "description": "只有本地时间出现两次时才需要；未提供会要求明确选择。",
+              "enum": [
+                "要求明确选择",
+                "较早时刻",
+                "较晚时刻"
+              ]
+            }
+          },
+          "required": [
+            "localTime",
+            "sourceZone",
+            "targetZones"
+          ],
+          "additionalProperties": false
+        },
+        "maxResultBytes": 49152,
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "时区工作台",
+            "时区转换",
+            "IANA",
+            "timezone",
+            "夏令时",
+            "跨时区会议"
+          ],
+          "description": "将本地时间转换到最多8个IANA时区，每行一个；夏令时重复时刻需明确选择较早/较晚，不存在时间拒绝猜测。显示UTC、各地时间、偏移和缩写。"
+        }
+      }
+    ],
+    "commands": [],
+    "piTools": [
+      {
+        "name": "devtools_timezone_check",
+        "title": "本地时间有效性检查",
+        "description": "检查明确IANA时区的本地时间是否唯一、重复或不存在；显示两个重复候选，或前后有效分钟，不自动调整输入。",
+        "capability": "devtools.timezone.check",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "localTime": {
+              "type": "string",
+              "title": "来源日期时间",
+              "description": "YYYY-MM-DD HH:MM 或 YYYY-MM-DD HH:MM:SS，不含UTC偏移。",
+              "maxLength": 64
+            },
+            "sourceZone": {
+              "type": "string",
+              "title": "来源时区（IANA 名称）",
+              "description": "例如 Asia/Shanghai、America/New_York；不读取系统时区。",
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "localTime",
+            "sourceZone"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_timezone_convert",
+        "title": "多时区时间转换",
+        "description": "将本地时间转换到最多8个IANA时区，每行一个；夏令时重复时刻需明确选择较早/较晚，不存在时间拒绝猜测。显示UTC、各地时间、偏移和缩写。",
+        "capability": "devtools.timezone.convert",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "localTime": {
+              "type": "string",
+              "title": "来源日期时间",
+              "description": "YYYY-MM-DD HH:MM 或 YYYY-MM-DD HH:MM:SS，不含UTC偏移。",
+              "maxLength": 64
+            },
+            "sourceZone": {
+              "type": "string",
+              "title": "来源时区（IANA 名称）",
+              "description": "例如 Asia/Shanghai、America/New_York；不读取系统时区。",
+              "maxLength": 128
+            },
+            "targetZones": {
+              "type": "string",
+              "title": "目的时区（每行一个，最多8个）",
+              "maxLength": 1024
+            },
+            "ambiguity": {
+              "type": "string",
+              "title": "重复时刻的选择",
+              "description": "只有本地时间出现两次时才需要；未提供会要求明确选择。",
+              "enum": [
+                "要求明确选择",
+                "较早时刻",
+                "较晚时刻"
+              ]
+            }
+          },
+          "required": [
+            "localTime",
+            "sourceZone",
+            "targetZones"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ],
+    "viewOperations": [
+      {
+        "id": "devtools.timezone.workbench",
+        "title": "时区工作台",
+        "viewId": "devtools.timezone.main",
+        "sourceToolId": "time-zone",
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "多时区表格",
+            "跨时区会议",
+            "时区转换界面",
+            "timezone workbench"
+          ],
+          "description": "打开时区列表和可读结果表格；保留当前输入，不自动检查或转换。"
+        }
+      }
+    ]
+  },
+  "permissions": {
+    "required": [],
+    "optional": [
+      {
+        "name": "pi.tools.register",
+        "reason": "允许将明确输入的本地时区计算注册到AI工具目录。"
+      }
+    ]
+  }
+}

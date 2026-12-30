@@ -214,6 +214,26 @@ fn input_and_change_boundaries_preserve_full_standalone_range() {
 }
 
 #[test]
+fn unordered_simple_multisets_match_canonical_order_and_preserve_counts() {
+    for (left, right) in [
+        (
+            r#"[-9223372036854775808, 18446744073709551615, "1", true, null, 1, 1]"#,
+            r#"["1", 1, 18446744073709551615, 1, null, -9223372036854775808, true]"#,
+        ),
+        (r#"[null, false, false, "x"]"#, r#"[false, null, "x", "x"]"#),
+        (r#"["a", "a", 0]"#, r#"["a", "0", 0]"#),
+        ("[-0.0,0]", "[0.0,0]"),
+        ("[0,1]", "[0,[1]]"),
+        ("[[1,2],[3,4]]", "[[4,3],[2,1]]"),
+    ] {
+        assert_eq!(
+            outcome(json_diff(left, right, true)),
+            outcome(legacy::json_diff(left, right, true))
+        );
+    }
+}
+
+#[test]
 fn array_index_semantics_do_not_depend_on_pointer_width() {
     for path in [
         "$[4294967296]",

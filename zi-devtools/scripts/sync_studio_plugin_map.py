@@ -1465,6 +1465,46 @@ task_history_row["operationScopes"].append(dict(
     blockingReason="只读历史摘要。实时任务、进度、取消操作、明细和记录管理保留原范围。",
 ))
 
+# Keep source templates separate from frozen receipts and Host acceptance.
+# Multiple packages may implement the same tool, even with the same operation ID.
+by_id = {row["sourceToolId"]: row for row in rows}
+known_versions = {tool["id"]: {event["version"] for event in tool["version_history"]}
+                  for tool in catalog["tools"]}
+source_plugins = (
+    "checksum-manifest", "compare", "compute", "cron", "encoding", "files",
+    "image-metadata", "markdown", "random", "regex-replace", "regex-review",
+    "timestamp", "timezone", "uuid",
+)
+single_tool = {"files": "files", "image-metadata": "image-metadata", "markdown": "markdown"}
+for folder in source_plugins:
+    directory = ROOT / "plugins" / folder
+    manifest = json.loads((directory / "plugin.json").read_text(encoding="utf-8"))
+    capabilities = {cap["id"] for cap in manifest["contributes"]["capabilities"]}
+    if folder in single_tool:
+        entries = [{"capabilityId": cap, "sourceToolId": single_tool[folder]} for cap in sorted(capabilities)]
+    else:
+        template = json.loads((directory / "catalog.json").read_text(encoding="utf-8"))
+        assert template["packageId"] == manifest["id"] and template["packageVersion"] == manifest["version"], folder
+        entries = template["tools"]
+    seen = set()
+    for entry in entries:
+        row = by_id[entry["sourceToolId"]]
+        operation = entry.get("capabilityId") or entry["operationId"]
+        view = entry.get("kind") == "view-operation"
+        if view:
+            assert manifest["contributes"]["views"] and operation not in capabilities, folder
+        else:
+            assert operation in capabilities and operation not in seen, (folder, operation)
+            seen.add(operation)
+        version = entry.get("sourceVersion", entry.get("version", row["sourceVersion"]))
+        assert version in known_versions[row["sourceToolId"]], (folder, version)
+        row.setdefault("sourcePlugins", []).append(dict(
+            manifest=f"plugins/{folder}/plugin.json", packageId=manifest["id"],
+            packageVersion=manifest["version"], operationId=operation, sourceVersion=version,
+            executionSurface="view" if view else "wasi"))
+    assert seen == capabilities, folder
+
+
 result = dict(contract="zicode.devtools-plugin/1.0.0-rc.1", sourceCatalogVersion=catalog["version"],
               acceptedCapabilities=0,
               categories=dict(compute_candidate="可迁移候选", overlap_integration="重叠能力整合（未确认，不推定已有Host能力）",

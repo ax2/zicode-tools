@@ -1,0 +1,11 @@
+[package]
+name = "zi-encoding-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.88"
+
+[dependencies]
+anyhow = "1.0"
+encoding_rs = { version = "0.8.35", features = ["fast-kanji-encode", "fast-gb-hanzi-encode", "fast-big5-hanzi-encode"] }
+chardetng = "0.1.17"

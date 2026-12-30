@@ -57,11 +57,13 @@ pub fn read<R: Read + Seek>(reader: &mut R, length: u64) -> Result<Option<Manife
     let table_end = pe + 24 + optional_size as u64 + count as u64 * 40;
     let sections = image.bytes(pe + 24 + optional_size as u64, count * 40)?;
     let candidates: Vec<_> = sections
-        .chunks_exact(40)
+        .as_chunks::<40>()
+        .0
+        .iter()
         .filter(|s| &s[..8] == b".zicap\0\0")
         .collect();
     ensure!(candidates.len() <= 1, "Duplicate capability sections");
-    let Some(section) = candidates.first() else {
+    let Some(&section) = candidates.first() else {
         return Ok(None);
     };
     let size = dword(section, 16);
@@ -79,7 +81,7 @@ pub fn read<R: Read + Seek>(reader: &mut R, length: u64) -> Result<Option<Manife
         offset + u64::from(size) <= length,
         "Capability section outside file"
     );
-    for other in sections.chunks_exact(40) {
+    for other in sections.as_chunks::<40>().0 {
         if other.as_ptr() == section.as_ptr() {
             continue;
         }

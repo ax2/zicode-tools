@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 2,
+  "id": "com.zicode.devtools.timestamp",
+  "name": "ZiDevTools Timestamp",
+  "displayName": "ZiDevTools 时间戳",
+  "description": "明确指定时区的时间戳双向转换，使用离线IANA规则；共享原生算法，不读取宿主时钟或系统设置。",
+  "version": "0.1.0",
+  "publisher": "zicode",
+  "license": "MIT",
+  "engines": {
+    "zicode": ">=0.5.3 <1.0.0",
+    "pluginApi": "^1.0.0"
+  },
+  "requiredProfiles": {
+    "tool.directory.v1": "=1.0.0-preview.1",
+    "output.schema.v1": "=1.0.0-rc.1"
+  },
+  "activationEvents": [
+    "onCapability:devtools.timestamp.to_local",
+    "onCapability:devtools.timestamp.to_unix"
+  ],
+  "runtime": {
+    "wasi": "runtime/tools.wasm"
+  },
+  "contributes": {
+    "activities": [],
+    "views": [],
+    "capabilities": [
+      {
+        "id": "devtools.timestamp.to_local",
+        "title": "时间戳转日期时间",
+        "description": "输入整数时间戳和IANA时区；保留原生规则：绝对值大于100亿按毫秒除1000，其余按秒。输出日期时间和数值偏移，历史秒级偏移保留秒。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "title": "输入值",
+              "maxLength": 128
+            },
+            "timeZone": {
+              "type": "string",
+              "title": "时区（IANA 名称，如 Asia/Shanghai、UTC）",
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "value",
+            "timeZone"
+          ],
+          "additionalProperties": false
+        },
+        "maxResultBytes": 49152,
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "时间戳",
+            "Unix时间",
+            "timestamp",
+            "日期时间转换",
+            "IANA时区"
+          ],
+          "description": "输入整数时间戳和IANA时区；保留原生规则：绝对值大于100亿按毫秒除1000，其余按秒。输出日期时间和数值偏移，历史秒级偏移保留秒。"
+        }
+      },
+      {
+        "id": "devtools.timestamp.to_unix",
+        "title": "日期时间转时间戳",
+        "description": "输入 YYYY-MM-DD HH:MM:SS、RFC3339，或本工具带偏移显示结果，转换为Unix秒。无偏移时按IANA时区解释；显式偏移优先；夏令时重复或不存在的本地时间明确拒绝。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "title": "输入值",
+              "maxLength": 128
+            },
+            "timeZone": {
+              "type": "string",
+              "title": "时区（IANA 名称，如 Asia/Shanghai、UTC）",
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "value",
+            "timeZone"
+          ],
+          "additionalProperties": false
+        },
+        "maxResultBytes": 49152,
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "时间戳",
+            "Unix时间",
+            "timestamp",
+            "日期时间转换",
+            "IANA时区"
+          ],
+          "description": "输入 YYYY-MM-DD HH:MM:SS、RFC3339，或本工具带偏移显示结果，转换为Unix秒。无偏移时按IANA时区解释；显式偏移优先；夏令时重复或不存在的本地时间明确拒绝。"
+        }
+      }
+    ],
+    "commands": [],
+    "piTools": [
+      {
+        "name": "devtools_timestamp_to_local",
+        "title": "时间戳转日期时间",
+        "description": "输入整数时间戳和IANA时区；保留原生规则：绝对值大于100亿按毫秒除1000，其余按秒。输出日期时间和数值偏移，历史秒级偏移保留秒。",
+        "capability": "devtools.timestamp.to_local",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "title": "输入值",
+              "maxLength": 128
+            },
+            "timeZone": {
+              "type": "string",
+              "title": "时区（IANA 名称，如 Asia/Shanghai、UTC）",
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "value",
+            "timeZone"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_timestamp_to_unix",
+        "title": "日期时间转时间戳",
+        "description": "输入 YYYY-MM-DD HH:MM:SS、RFC3339，或本工具带偏移显示结果，转换为Unix秒。无偏移时按IANA时区解释；显式偏移优先；夏令时重复或不存在的本地时间明确拒绝。",
+        "capability": "devtools.timestamp.to_unix",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "title": "输入值",
+              "maxLength": 128
+            },
+            "timeZone": {
+              "type": "string",
+              "title": "时区（IANA 名称，如 Asia/Shanghai、UTC）",
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "value",
+            "timeZone"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "permissions": {
+    "required": [],
+    "optional": [
+      {
+        "name": "pi.tools.register",
+        "reason": "允许将用户明确提供的时间转换注册给本机AI工具目录。"
+      }
+    ]
+  }
+}

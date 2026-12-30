@@ -7,8 +7,7 @@ use std::{
 use anyhow::{Context, Result, anyhow};
 #[cfg(test)]
 use base64::Engine;
-use chrono::{DateTime, Local, LocalResult, NaiveDateTime, TimeZone};
-use qrcode::{Color, QrCode};
+use chrono::Local;
 
 // Share declaration metadata while keeping the native ToolKind type local.
 // The native text-flow bridge provides conversions for that type.
@@ -58,7 +57,7 @@ pub fn run_tool(
                 local_to_timestamp(input)
             }
         }
-        ToolKind::Uuid => Ok(generate_uuid()),
+        ToolKind::Uuid => try_generate_uuid(),
         ToolKind::Jwt => inspect_jwt(input),
         ToolKind::Regex => test_regex(pattern, input),
         ToolKind::RegexReplace => {
@@ -437,33 +436,10 @@ pub fn convert_number(input: &str, base: u32) -> Result<String> {
 }
 
 pub fn generate_qr(input: &str) -> Result<QrImage> {
-    if input.is_empty() {
-        return Err(anyhow!("请输入二维码内容"));
-    }
-    if input.len() > 2_048 {
-        return Err(anyhow!("二维码内容不能超过 2048 字节"));
-    }
-    let code = QrCode::new(input.as_bytes()).context("内容无法编码为二维码")?;
-    let width = code.width();
-    const SCALE: usize = 6;
-    const QUIET: usize = 4;
-    let side = (width + QUIET * 2) * SCALE;
-    let mut rgba = vec![255; side * side * 4];
-    for (index, color) in code.to_colors().iter().enumerate() {
-        if *color == Color::Dark {
-            let x0 = (index % width + QUIET) * SCALE;
-            let y0 = (index / width + QUIET) * SCALE;
-            for y in y0..y0 + SCALE {
-                for x in x0..x0 + SCALE {
-                    let offset = (y * side + x) * 4;
-                    rgba[offset..offset + 3].fill(0);
-                }
-            }
-        }
-    }
+    let q = zi_data_core::qr::generate_qr(input)?;
     Ok(QrImage {
-        rgba,
-        side: side as u32,
+        rgba: q.rgba,
+        side: q.side,
     })
 }
 
@@ -496,34 +472,19 @@ pub fn sha256(input: &str) -> String {
 }
 
 pub fn timestamp_to_local(input: &str) -> Result<String> {
-    let raw: i64 = input.trim().parse().context("请输入整数时间戳")?;
-    let seconds = if raw.unsigned_abs() > 10_000_000_000 {
-        raw / 1_000
-    } else {
-        raw
-    };
-    match Local.timestamp_opt(seconds, 0) {
-        LocalResult::Single(value) => Ok(value.format("%Y-%m-%d %H:%M:%S %:z").to_string()),
-        _ => Err(anyhow!("时间戳超出可转换范围")),
-    }
+    zi_timestamp_core::to_local(input, &Local)
 }
 
 pub fn local_to_timestamp(input: &str) -> Result<String> {
-    let trimmed = input.trim();
-    if let Ok(value) = DateTime::parse_from_rfc3339(trimmed) {
-        return Ok(value.timestamp().to_string());
-    }
-    let naive = NaiveDateTime::parse_from_str(trimmed, "%Y-%m-%d %H:%M:%S")
-        .context("请输入 YYYY-MM-DD HH:MM:SS 或 RFC 3339 时间")?;
-    match Local.from_local_datetime(&naive) {
-        LocalResult::Single(value) => Ok(value.timestamp().to_string()),
-        LocalResult::Ambiguous(_, _) => Err(anyhow!("该本地时间处于时区切换歧义区间")),
-        LocalResult::None => Err(anyhow!("该本地时间不存在")),
-    }
+    zi_timestamp_core::to_unix(input, &Local)
+}
+
+pub fn try_generate_uuid() -> Result<String> {
+    zi_uuid_core::generate().map_err(|_| anyhow!("安全随机源不可用，未生成UUID"))
 }
 
 pub fn generate_uuid() -> String {
-    uuid::Uuid::new_v4().to_string()
+    try_generate_uuid().expect("安全随机源不可用")
 }
 
 pub fn inspect_jwt(input: &str) -> Result<String> {
@@ -857,3 +818,11 @@ mod tests {
         assert!(generate_qr("").is_err());
     }
 }
+
+#[cfg(test)]
+#[path = "tools/timestamp_tests.rs"]
+mod timestamp_tests;
+
+#[cfg(test)]
+#[path = "tools/uuid_tests.rs"]
+mod uuid_tests;

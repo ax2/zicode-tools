@@ -67,7 +67,7 @@
             "颜色转换",
             "HEX RGB HSL"
           ],
-          "description": "Convert supplied HEX, RGB, or HSL color text locally; this is not a screen color picker."
+          "description": "输入 HEX 颜色（#RGB 或 #RRGGBB），输出 RGB 和 HSL；不接受 RGB/HSL 输入，也不读取屏幕颜色。"
         }
       },
       {

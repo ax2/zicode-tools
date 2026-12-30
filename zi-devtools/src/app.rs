@@ -56,7 +56,7 @@ use crate::{
     network_tools::{NetworkPane, NetworkState, resolve_host, test_tcp},
     preferences::{self, Preferences},
     service::{ActionResult, ServiceManager, ServiceState, ServiceStatus},
-    tools::{ToolKind, ToolState, generate_qr, generate_uuid},
+    tools::{ToolKind, ToolState, generate_qr, try_generate_uuid},
     tray::{Navigation, TrayAction, TrayController, TrayEntry, TrayTool},
     workbench::{DataState, FileState},
 };
@@ -3666,6 +3666,13 @@ impl DevToolsApp {
         if matches!(e.page, Page::Notes | Page::Calendar) {
             self.planner.calendar = e.page == Page::Calendar;
         }
+        if e.page == Page::Http {
+            self.http_state.pane = if e.id == "curl-import" {
+                HttpPane::CurlImport
+            } else {
+                HttpPane::Request
+            };
+        }
         if e.id == "recorder-tutorial" {
             self.recorder.show_tutorial();
         } else if e.id == "csv-merge" {
@@ -4146,7 +4153,7 @@ impl DevToolsApp {
                                 )
                                 .clicked()
                             {
-                                self.tool_state.apply_result(Ok(generate_uuid()));
+                                self.tool_state.apply_result(try_generate_uuid());
                             }
                             if ui.button("复制").clicked() {
                                 ctx.copy_text(self.tool_state.output.clone());
@@ -4541,6 +4548,12 @@ impl DevToolsApp {
         ui.add_space(14.0);
         ui.horizontal(|ui| {
             workbench_tab(ui, &mut self.http_state.pane, HttpPane::Request, "请求");
+            workbench_tab(
+                ui,
+                &mut self.http_state.pane,
+                HttpPane::CurlImport,
+                "cURL 导入",
+            );
             workbench_tab(ui, &mut self.http_state.pane, HttpPane::Sites, "站点配置");
             workbench_tab(ui, &mut self.http_state.pane, HttpPane::History, "历史记录");
         });
@@ -4551,6 +4564,18 @@ impl DevToolsApp {
             .inner_margin(18.0)
             .show(ui, |ui| match self.http_state.pane {
                 HttpPane::Request => self.http_request_pane(ui, ctx),
+                HttpPane::CurlImport => {
+                    let can_import = self.http_state.tabs.len() < 12;
+                    if !can_import {
+                        ui.label("已打开 12 个请求标签，请先关闭一个后再导入。命令和预览会保留。");
+                    }
+                    let request = ui
+                        .add_enabled_ui(can_import, |ui| self.http_state.curl_import.ui(ui))
+                        .inner;
+                    if let Some(request) = request {
+                        self.http_state.import_request(request);
+                    }
+                }
                 HttpPane::Sites => self.http_sites_pane(ui),
                 HttpPane::History => self.http_history_pane(ui),
             });
@@ -6785,7 +6810,7 @@ fn apply_theme(ctx: &egui::Context, theme: Theme) {
         Color32::from_rgb(207, 219, 235)
     };
     visuals.widgets.active.weak_bg_fill = p.surface;
-    visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, p.surface);
+    visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0_f32, p.surface);
     visuals.selection.bg_fill = p.accent;
     visuals.selection.stroke.color = Color32::WHITE;
     ctx.set_visuals(visuals);

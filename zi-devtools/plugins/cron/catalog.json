@@ -1,0 +1,14 @@
+{
+  "contract": "zicode.devtools-plugin/1.0.0-rc.1",
+  "packageId": "com.zicode.devtools.cron",
+  "packageVersion": "0.1.0",
+  "tools": [
+    {
+      "sourceToolId": "cron",
+      "sourceVersion": "1.0.2",
+      "capabilityId": "devtools.cron.preview",
+      "title": "Cron 运行时间预览",
+      "scope": "预览五字段Cron之后最多10个运行时间；支持数字、列表、范围和步长。明确填写RFC3339参考时间，保留其固定UTC偏移，扫描沿用原生最多1830天；只计算预览。"
+    }
+  ]
+}

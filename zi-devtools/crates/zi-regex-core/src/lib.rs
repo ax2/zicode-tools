@@ -2,6 +2,14 @@
 use anyhow::{Context, Result, anyhow};
 mod empty;
 mod literal_repeat;
+mod match_details;
+mod match_details_text;
+pub use match_details::{ByteRange, MatchDetails, inspect_matches};
+pub use match_details_text::describe_match_details;
+mod replacement_engine;
+#[cfg(test)]
+mod replacement_engine_tests;
+mod replacement_literal;
 
 const REPLACE_INPUT_LIMIT: usize = 2 * 1024 * 1024;
 const REPLACE_PATTERN_LIMIT: usize = 4096;
@@ -30,7 +38,10 @@ pub fn preview_replacements(
         replacement.len() <= REPLACE_TEMPLATE_LIMIT,
         "替换模板超过 64 KiB"
     );
-    let expression = regex::Regex::new(pattern).context("正则表达式无效")?;
+    if let Some(result) = replacement_literal::preview(pattern, input, replacement) {
+        return result;
+    }
+    let expression = replacement_engine::compile(pattern)?;
     let mut output = String::with_capacity(input.len().min(64 * 1024));
     let mut copied = 0;
     let mut matches = 0;
@@ -39,20 +50,27 @@ pub fn preview_replacements(
             matches < REPLACE_MATCH_LIMIT,
             "匹配数超过 1000 条，请缩小输入范围或收紧正则表达式"
         );
-        let found = captures.get(0).expect("capture 0 always exists");
-        append_replacement_part(&mut output, &input[copied..found.start()])?;
-        append_expanded_replacement(&captures, replacement, &mut output)?;
-        copied = found.end();
+        let found = captures.get_group(0).expect("capture 0 always exists");
+        append_replacement_part(&mut output, &input[copied..found.start])?;
+        append_expanded_replacement(replacement, &mut output, |reference| {
+            reference
+                .parse::<usize>()
+                .ok()
+                .and_then(|index| captures.get_group(index))
+                .or_else(|| captures.get_group_by_name(reference))
+                .map(|matched| &input[matched.start..matched.end])
+        })?;
+        copied = found.end;
         matches += 1;
     }
     append_replacement_part(&mut output, &input[copied..])?;
     Ok(ReplacePreview { output, matches })
 }
 
-fn append_expanded_replacement(
-    captures: &regex::Captures<'_>,
+fn append_expanded_replacement<'a>(
     mut template: &str,
     output: &mut String,
+    capture: impl Fn(&str) -> Option<&'a str>,
 ) -> Result<()> {
     while let Some(dollar) = template.find('$') {
         append_replacement_part(output, &template[..dollar])?;
@@ -84,13 +102,8 @@ fn append_expanded_replacement(
             template = &template[consumed..];
             continue;
         };
-        let matched = reference
-            .parse::<usize>()
-            .ok()
-            .and_then(|index| captures.get(index))
-            .or_else(|| captures.name(reference));
-        if let Some(matched) = matched {
-            append_replacement_part(output, matched.as_str())?;
+        if let Some(matched) = capture(reference) {
+            append_replacement_part(output, matched)?;
         }
         template = &template[consumed..];
     }

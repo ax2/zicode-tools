@@ -1,227 +1,26 @@
 //! Bounded, local-only structured data and text utilities.
-use anyhow::{Context, Result, ensure};
-use chrono::{DateTime, Datelike, Duration, FixedOffset, TimeZone, Utc};
-use serde::Deserialize;
-use serde_json::{Value, json};
-use std::collections::{BTreeMap, BTreeSet};
-
-fn pretty(value: &Value) -> Result<String> {
-    let text = serde_json::to_string_pretty(value)?;
-    ensure!(
-        text.len() <= 8 * 1024 * 1024,
-        "结果超过 8 MiB，请缩小输入范围"
-    );
-    Ok(text)
-}
+use anyhow::{Result, ensure};
+use chrono::Utc;
 
 pub use zi_json_core::{json_diff, json_path};
 
-pub fn quality(input: &str, action: usize) -> Result<String> {
-    use crate::workbench::{DataFormat, Dataset};
-    let data = Dataset::parse(
-        input,
-        if action == 0 {
-            DataFormat::Json
-        } else {
-            DataFormat::Csv
-        },
-        if action == 2 { b'\t' } else { b',' },
-    )?;
-    let mut seen = BTreeSet::new();
-    let duplicates = data
-        .rows
-        .iter()
-        .filter(|row| !seen.insert(serde_json::to_string(row).unwrap()))
-        .count();
-    let columns: Vec<_> = data.headers.iter().enumerate().map(|(i,name)| {
-        let mut types: BTreeMap<&str,usize> = BTreeMap::new();
-        let mut nulls = 0;
-        let mut blanks = 0;
-        for row in &data.rows {
-            let v = &row[i];
-            let kind = match v {
-                Value::Null => {nulls += 1; "null"},
-                Value::Bool(_) => "boolean", Value::Number(_) => "number",
-                Value::String(s) => {if s.trim().is_empty() {blanks += 1;} "string"},
-                Value::Array(_) => "array", Value::Object(_) => "object"
-            };
-            *types.entry(kind).or_default() += 1;
-        }
-        json!({"column":name,"missingOrNull":nulls,"blankStrings":blanks,"types":types,"mixedNonNullTypes":types.keys().filter(|k| **k != "null").count()>1})
-    }).collect();
-    pretty(
-        &json!({"rows":data.rows.len(),"columns":columns,"duplicateRowsAfterFirst":duplicates,"notes":"缺失字段与 null 合计；空白字符串单独统计。CSV/TSV 字段保持字符串，不猜测类型。重复行按完整行值比较。"}),
-    )
-}
-
-fn cron_field(text: &str, min: u32, max: u32, sunday: bool) -> Result<BTreeSet<u32>> {
-    let mut set = BTreeSet::new();
-    for part in text.split(',') {
-        let (range, step) = if let Some((range, step)) = part.split_once('/') {
-            let step: u32 = step.parse().context("Cron 步长必须为正整数")?;
-            ensure!(step > 0 && step <= max + 1, "Cron 步长越界");
-            (range, step)
-        } else {
-            (part, 1)
-        };
-        let (start, end) = if range == "*" {
-            (min, max)
-        } else if let Some((a, b)) = range.split_once('-') {
-            (
-                a.parse::<u32>().context("Cron 范围无效")?,
-                b.parse::<u32>().context("Cron 范围无效")?,
-            )
-        } else {
-            let n = range
-                .parse::<u32>()
-                .context("Cron 仅支持数字、*、范围、列表和步长")?;
-            (n, if part.contains('/') { max } else { n })
-        };
-        ensure!(
-            start >= min && start <= end && end <= max,
-            "Cron 数值应在 {min}..={max} 内且范围不能倒置"
-        );
-        for n in (start..=end).step_by(step as usize) {
-            set.insert(if sunday && n == 7 { 0 } else { n });
-        }
-    }
-    Ok(set)
-}
+pub use zi_data_core::quality;
 
 pub fn cron(input: &str, reference: &str) -> Result<String> {
     ensure!(
         input.len() <= 1024 && reference.len() <= 100,
         "Cron 或参考时间过长"
     );
-    let parts: Vec<_> = input.split_whitespace().collect();
-    ensure!(
-        parts.len() == 5,
-        "请输入 5 个字段：分 时 日 月 周；不支持秒、年、L/W/# 或月份名称"
-    );
-    let minutes = cron_field(parts[0], 0, 59, false)?;
-    let hours = cron_field(parts[1], 0, 23, false)?;
-    let days = cron_field(parts[2], 1, 31, false)?;
-    let months = cron_field(parts[3], 1, 12, false)?;
-    let weekdays = cron_field(parts[4], 0, 7, true)?;
-    let reference: DateTime<FixedOffset> = if reference.trim().is_empty() {
-        Utc::now().fixed_offset()
+    let reference = if reference.trim().is_empty() {
+        Utc::now().to_rfc3339()
     } else {
-        DateTime::parse_from_rfc3339(reference.trim())
-            .context("参考时间需为 RFC3339，例如 2026-09-26T09:00:00+08:00")?
+        reference.to_owned()
     };
-    let mut result = Vec::new();
-    for offset in 0..=366 * 5 {
-        let date = reference
-            .date_naive()
-            .checked_add_signed(Duration::days(offset))
-            .context("日期超出支持范围")?;
-        if !months.contains(&date.month()) {
-            continue;
-        }
-        let dom = days.contains(&date.day());
-        let dow = weekdays.contains(&date.weekday().num_days_from_sunday());
-        let matches = if parts[2].starts_with('*') || parts[4].starts_with('*') {
-            dom && dow
-        } else {
-            dom || dow
-        };
-        if !matches {
-            continue;
-        }
-        for hour in &hours {
-            for minute in &minutes {
-                let naive = date.and_hms_opt(*hour, *minute, 0).context("日期无效")?;
-                let time = reference
-                    .offset()
-                    .from_local_datetime(&naive)
-                    .single()
-                    .context("日期超出范围")?;
-                if time > reference {
-                    result.push(time.to_rfc3339());
-                }
-                if result.len() == 10 {
-                    return pretty(
-                        &json!({"reference":reference.to_rfc3339(),"timezone":"固定 UTC 偏移，不模拟夏令时","next":result}),
-                    );
-                }
-            }
-        }
-    }
-    ensure!(
-        !result.is_empty(),
-        "未来 5 年内没有匹配时间，请检查日期组合"
-    );
-    pretty(
-        &json!({"reference":reference.to_rfc3339(),"timezone":"固定 UTC 偏移，不模拟夏令时","note":"仅列出未来 5 年内的匹配","next":result}),
-    )
+    zi_cron_core::preview(input, &reference)
 }
 
-#[derive(Deserialize)]
-#[serde(default, deny_unknown_fields)]
-struct RandomSettings {
-    length: usize,
-    count: usize,
-    alphabet: String,
-    seed: u64,
-}
-impl Default for RandomSettings {
-    fn default() -> Self {
-        Self {
-            length: 24,
-            count: 5,
-            alphabet: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_".into(),
-            seed: 42,
-        }
-    }
-}
 pub fn random(input: &str, seeded: bool) -> Result<String> {
-    let settings: RandomSettings = serde_json::from_str(input)
-        .context("请输入 JSON 参数：length、count、alphabet、seed（均可省略）")?;
-    ensure!(
-        (1..=256).contains(&settings.length) && (1..=100).contains(&settings.count),
-        "length 范围 1–256；count 范围 1–100"
-    );
-    let chars: Vec<_> = settings
-        .alphabet
-        .chars()
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .collect();
-    ensure!(
-        (2..=256).contains(&chars.len())
-            && !chars.iter().any(|c| c.is_control() || c.is_whitespace()),
-        "字符集去重后需包含 2–256 个非空白、非控制字符"
-    );
-    let mut state = settings.seed;
-    let mut rows = Vec::new();
-    for _ in 0..settings.count {
-        let mut value = String::new();
-        for _ in 0..settings.length {
-            let index = if seeded {
-                state = state.wrapping_add(0x9e3779b97f4a7c15);
-                let mut z = state;
-                z = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
-                z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb);
-                ((z ^ (z >> 31)) % chars.len() as u64) as usize
-            } else {
-                // Rejection sampling prevents modulo bias for arbitrary alphabets.
-                let limit = 256 - (256 % chars.len());
-                loop {
-                    let mut byte = [0u8];
-                    getrandom::fill(&mut byte)
-                        .map_err(|e| anyhow::anyhow!("操作系统随机源失败：{e}"))?;
-                    if (byte[0] as usize) < limit {
-                        break byte[0] as usize % chars.len();
-                    }
-                }
-            };
-            value.push(chars[index]);
-        }
-        rows.push(value);
-    }
-    pretty(
-        &json!({"mode":if seeded {"可复现测试数据；不得用作密码或令牌"} else {"操作系统安全随机；seed 不参与生成"},"values":rows}),
-    )
+    zi_random_core::from_json(input, seeded).map_err(anyhow::Error::new)
 }
 
 pub fn unicode(input: &str, action: usize) -> Result<String> {
@@ -231,6 +30,7 @@ pub fn unicode(input: &str, action: usize) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::Value;
     #[test]
     fn paths_handle_unicode_escaping_and_missing() {
         assert_eq!(
@@ -277,6 +77,7 @@ mod tests {
     }
     #[test]
     fn cron_respects_boundaries_offsets_and_calendar() {
+        assert!(cron("* * * * *", &" ".repeat(101)).is_err());
         let report: Value =
             serde_json::from_str(&cron("*/15 9-10 * * 1-5", "2026-09-25T10:45:00+08:00").unwrap())
                 .unwrap();

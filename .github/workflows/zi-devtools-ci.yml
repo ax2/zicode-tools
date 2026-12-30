@@ -43,6 +43,10 @@ jobs:
       - run: python -m unittest discover -s scripts/tests -p test_plugin_proof.py
       - run: python -m unittest discover -s scripts/tests -p test_catalog_validation.py
       - run: python -m unittest discover -s scripts -p test_provider_provenance.py
+      - run: python scripts/sync_markdown_plugin.py --check
+      - run: python scripts/sync_image_metadata_plugin.py --check
+      - run: python -m unittest discover -s scripts/tests -p test_source_plugins.py
+      - run: node plugins/timezone/tests/view.test.cjs
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: cargo test --workspace --locked
@@ -63,6 +67,13 @@ jobs:
           name: native-shell-probe
           path: ${{ runner.temp }}/zi-shell-probe/shell-proof*.json
           if-no-files-found: ignore
+      - name: Check standalone plugin adapters on WASI
+        run: >-
+          cargo check --locked --target wasm32-wasip1
+          -p zi-cron-wasi -p zi-encoding-wasi -p zi-files-wasi -p zi-image-metadata-wasi
+          -p zi-json-compare-file-wasi -p zi-manifest-wasi -p zi-markdown-wasi
+          -p zi-random-wasi -p zi-regex-replace-wasi -p zi-studio-compare-wasi
+          -p zi-studio-compute-wasi -p zi-timestamp-wasi -p zi-timezone-wasi -p zi-uuid-wasi
       - name: JSON core native64 and WASI32 portability (fixed fixture only)
         shell: pwsh
         run: |

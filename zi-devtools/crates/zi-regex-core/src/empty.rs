@@ -7,7 +7,12 @@ pub(crate) fn groups(pattern: &str) -> Option<Vec<u32>> {
     // directly: the general parser's capture bookkeeping is costly at scale.
     if !pattern.is_empty()
         && pattern.len().is_multiple_of(2)
-        && pattern.as_bytes().chunks_exact(2).all(|pair| pair == b"()")
+        && pattern
+            .as_bytes()
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .all(|pair| pair == b"()")
     {
         return Some((1..=u32::try_from(pattern.len() / 2).ok()?).collect());
     }

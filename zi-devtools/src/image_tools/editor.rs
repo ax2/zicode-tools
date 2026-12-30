@@ -746,12 +746,12 @@ fn paint_drag(painter: &egui::Painter, rect: egui::Rect, a: Point, b: Point, too
     let a = screen_point(rect, a);
     let b = screen_point(rect, b);
     if tool == Tool::Arrow {
-        painter.line_segment([a, b], Stroke::new(2.0, Color32::LIGHT_BLUE));
+        painter.line_segment([a, b], Stroke::new(2.0_f32, Color32::LIGHT_BLUE));
     } else {
         painter.rect_stroke(
             egui::Rect::from_two_pos(a, b),
             0.0,
-            Stroke::new(2.0, Color32::LIGHT_BLUE),
+            Stroke::new(2.0_f32, Color32::LIGHT_BLUE),
             egui::StrokeKind::Inside,
         );
     }
@@ -770,7 +770,7 @@ fn paint_edits(painter: &egui::Painter, rect: egui::Rect, source: &DynamicImage,
         painter.rect_stroke(
             box_rect,
             0.0,
-            Stroke::new(2.0, Color32::LIGHT_BLUE),
+            Stroke::new(2.0_f32, Color32::LIGHT_BLUE),
             egui::StrokeKind::Inside,
         );
     }

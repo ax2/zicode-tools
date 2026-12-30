@@ -386,14 +386,14 @@ impl State {
                     let center = rect.center();
                     let color = ui.visuals().text_color();
                     let p = ui.painter();
-                    p.circle_stroke(center, 64.0, egui::Stroke::new(1.0, color));
+                    p.circle_stroke(center, 64.0, egui::Stroke::new(1.0_f32, color));
                     for tick in 0..12 {
                         let angle = tick as f32 * std::f32::consts::TAU / 12.0
                             - std::f32::consts::FRAC_PI_2;
                         let d = egui::vec2(angle.cos(), angle.sin());
                         p.line_segment(
                             [center + d * 58.0, center + d * 63.0],
-                            egui::Stroke::new(1.0, color),
+                            egui::Stroke::new(1.0_f32, color),
                         );
                     }
                     for (value, scale, length, width) in [

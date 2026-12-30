@@ -4,8 +4,10 @@ mod exact;
 pub use exact::json_diff_exact_with_result_budget;
 
 use anyhow::{Context, Result, bail, ensure};
+use serde::Serialize;
 use serde_json::{Value, json};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
+use std::io::{self, Write};
 fn bounded(input: &str) -> Result<()> {
     if input.len() > 1024 * 1024 {
         bail!("输入超过 1 MiB，请先缩小内容范围");
@@ -82,13 +84,30 @@ pub fn object_summary_text(input: &str) -> Result<String> {
     let value: Value = serde_json::from_str(input).context("输入不是有效 JSON")?;
     pretty(&object_summary(&value)?)
 }
-fn pretty(value: &Value) -> Result<String> {
-    let text = serde_json::to_string_pretty(value)?;
-    ensure!(
-        text.len() <= 8 * 1024 * 1024,
-        "结果超过 8 MiB，请缩小输入范围"
-    );
-    Ok(text)
+fn pretty(value: &impl Serialize) -> Result<String> {
+    const MAX_OUTPUT: usize = 8 * 1024 * 1024;
+    struct Bounded(Vec<u8>);
+    impl Write for Bounded {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            if bytes.len() > MAX_OUTPUT - self.0.len() {
+                return Err(io::ErrorKind::FileTooLarge.into());
+            }
+            self.0.extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    let mut output = Bounded(Vec::new());
+    if let Err(error) = serde_json::to_writer_pretty(&mut output, value) {
+        if error.io_error_kind() == Some(io::ErrorKind::FileTooLarge) {
+            return Err(ReportTooLarge.into());
+        }
+        return Err(error.into());
+    }
+    String::from_utf8(output.0).context("JSON 序列化生成了无效的 UTF-8")
 }
 
 pub fn json_path(input: &str, query: &str) -> Result<String> {
@@ -169,7 +188,51 @@ pub fn json_path(input: &str, query: &str) -> Result<String> {
         }
         values = next;
     }
-    pretty(&json!(values))
+    pretty(&values)
+}
+
+// The canonical order is injective for these scalar kinds. Avoid cloning,
+// serializing and sorting dense arrays when only their multiplicities matter.
+#[derive(Eq, Hash, PartialEq)]
+enum SimpleScalar<'a> {
+    Null,
+    Bool(bool),
+    Integer(i128),
+    Text(&'a str),
+}
+
+fn simple_scalar(value: &Value) -> Option<SimpleScalar<'_>> {
+    match value {
+        Value::Null => Some(SimpleScalar::Null),
+        Value::Bool(value) => Some(SimpleScalar::Bool(*value)),
+        Value::Number(value) => value
+            .as_i64()
+            .map(i128::from)
+            .or_else(|| value.as_u64().map(i128::from))
+            .map(SimpleScalar::Integer),
+        Value::String(value) => Some(SimpleScalar::Text(value)),
+        _ => None,
+    }
+}
+
+fn simple_multiset_equal(left: &[Value], right: &[Value]) -> Option<bool> {
+    if left.len() != right.len() {
+        return Some(false);
+    }
+    let mut counts = HashMap::<SimpleScalar<'_>, usize>::new();
+    for item in left {
+        *counts.entry(simple_scalar(item)?).or_default() += 1;
+    }
+    for item in right {
+        let Some(count) = simple_scalar(item).and_then(|key| counts.get_mut(&key)) else {
+            return Some(false);
+        };
+        if *count == 0 {
+            return Some(false);
+        }
+        *count -= 1;
+    }
+    Some(true)
 }
 
 fn canonical(value: &Value) -> Value {
@@ -194,7 +257,7 @@ fn canonical(value: &Value) -> Value {
 pub struct ReportTooLarge;
 impl std::fmt::Display for ReportTooLarge {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("JSON diff report exceeds result budget")
+        f.write_str("结果超过大小限制，请缩小输入范围")
     }
 }
 impl std::error::Error for ReportTooLarge {}
@@ -237,8 +300,11 @@ pub fn json_diff_with_result_budget(
         // unordered equality check before rejecting another non-equal subtree.
         if a == b
             || (unordered
-                && ((a.is_array() && b.is_array()) || changes.len() >= 10_000)
-                && canonical(a) == canonical(b))
+                && match (a, b) {
+                    (Value::Array(left), Value::Array(right)) => simple_multiset_equal(left, right)
+                        .unwrap_or_else(|| canonical(a) == canonical(b)),
+                    _ => changes.len() >= 10_000 && canonical(a) == canonical(b),
+                })
         {
             return Ok(());
         }
@@ -293,9 +359,22 @@ pub fn json_diff_with_result_budget(
         Ok(())
     }
     visit(&left, &right, "", unordered, &mut changes, &mut remaining)?;
-    pretty(
-        &json!({"equal":changes.is_empty(),"arrayOrder":if unordered {"ignored (duplicates retained)"} else {"by index"},"changes":changes}),
-    )
+    #[derive(Serialize)]
+    #[serde(rename_all = "camelCase")]
+    struct DiffReport {
+        array_order: &'static str,
+        changes: Vec<Value>,
+        equal: bool,
+    }
+    pretty(&DiffReport {
+        array_order: if unordered {
+            "ignored (duplicates retained)"
+        } else {
+            "by index"
+        },
+        equal: changes.is_empty(),
+        changes,
+    })
 }
 
 #[cfg(test)]

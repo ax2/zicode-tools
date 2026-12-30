@@ -1,0 +1,946 @@
+{
+  "schemaVersion": 1,
+  "independentImplementation": "Python datetime/zoneinfo for standard-range positive instants and DST rejection semantics",
+  "cases": [
+    {
+      "id": "epoch-utc",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "0",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1970-01-01 00:00:00 +00:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "epoch-shanghai",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "0",
+        "timeZone": "Asia/Shanghai"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1970-01-01 08:00:00 +08:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "epoch-new-york",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "0",
+        "timeZone": "America/New_York"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1969-12-31 19:00:00 -05:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "negative-one",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "-1",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1969-12-31 23:59:59 +00:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "seconds-boundary",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "10000000000",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "2286-11-20 17:46:40 +00:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "milliseconds-boundary",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "10000000001",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1970-04-26 17:46:40 +00:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "negative-seconds-boundary",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "-10000000000",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1653-02-10 06:13:20 +00:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "negative-milliseconds-boundary",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "-10000000001",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1969-09-07 06:13:20 +00:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "historical-second-offset",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "-2208988800",
+        "timeZone": "Europe/Paris"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1900-01-01 00:09:21 +00:09:21"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "nepal-historical",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "0",
+        "timeZone": "Asia/Kathmandu"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1970-01-01 05:30:00 +05:30"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "nepal-modern",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "1782907200",
+        "timeZone": "Asia/Kathmandu"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "2026-07-01 17:45:00 +05:45"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "new-york-summer",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "1782907200",
+        "timeZone": "America/New_York"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "2026-07-01 08:00:00 -04:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "berlin-summer",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "1782907200",
+        "timeZone": "Europe/Berlin"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "2026-07-01 14:00:00 +02:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "lord-howe-summer",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "1767225600",
+        "timeZone": "Australia/Lord_Howe"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "2026-01-01 11:00:00 +11:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "input-whitespace",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": " 0 ",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1970-01-01 00:00:00 +00:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "max-value-bytes",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "0                                                                                                                               ",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1970-01-01 00:00:00 +00:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "max-zone-bytes",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "0",
+        "timeZone": "UTC                                                                                                                             "
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1970-01-01 00:00:00 +00:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "naive-shanghai",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "1970-01-01 08:00:00",
+        "timeZone": "Asia/Shanghai"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "0"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "explicit-offset-wins",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "1970-01-01T08:00:00+08:00",
+        "timeZone": "America/New_York"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "0"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "displayed-roundtrip",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "1970-01-01 08:00:00 +08:00",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "0"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "historical-second-roundtrip",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "1900-01-01 00:09:21 +00:09:21",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "-2208988800"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "displayed-negative-second-offset",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "1900-01-01 00:00:00 -00:09:21",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "-2208988239"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "fold-explicit-earlier",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "2026-11-01T01:30:00-04:00",
+        "timeZone": "America/New_York"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1793511000"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "fold-explicit-later",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "2026-11-01T01:30:00-05:00",
+        "timeZone": "America/New_York"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1793514600"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "positive-fraction",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "1970-01-01T00:00:00.999Z",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "0"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "negative-fraction",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "1969-12-31T23:59:59.500Z",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "-1"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "leap-day",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "2028-02-29 12:00:00",
+        "timeZone": "Asia/Shanghai"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1835409600"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "new-york-unique-summer",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "2026-07-01 12:00:00",
+        "timeZone": "America/New_York"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "1782921600"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": true
+    },
+    {
+      "id": "new-york-gap",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "2026-03-08 02:30:00",
+        "timeZone": "America/New_York"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "该本地时间不存在"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "new-york-fold",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "2026-11-01 01:30:00",
+        "timeZone": "America/New_York"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "该本地时间处于时区切换歧义区间"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "lord-howe-half-hour-gap",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "2026-10-04 02:15:00",
+        "timeZone": "Australia/Lord_Howe"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "该本地时间不存在"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "lord-howe-half-hour-fold",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "2026-04-05 01:45:00",
+        "timeZone": "Australia/Lord_Howe"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "该本地时间处于时区切换歧义区间"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "apia-skipped-day",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "2011-12-30 12:00:00",
+        "timeZone": "Pacific/Apia"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "该本地时间不存在"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "empty-value",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "请输入整数时间戳"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "not-integer",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "1.5",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "请输入整数时间戳"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "i64-overflow",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "9223372036854775808",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "请输入整数时间戳"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "i64-max",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "9223372036854775807",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "时间戳超出可转换范围"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "i64-min",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "-9223372036854775808",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "时间戳超出可转换范围"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "unknown-zone",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "0",
+        "timeZone": "Not/AZone"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "时区需为有效IANA名称，例如Asia/Shanghai、UTC或America/New_York"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "empty-zone",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "0",
+        "timeZone": ""
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "时区需为有效IANA名称，例如Asia/Shanghai、UTC或America/New_York"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "invalid-date",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "2026-02-30 00:00:00",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "请输入 YYYY-MM-DD HH:MM:SS 或 RFC 3339 时间"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "invalid-offset-hour",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "1970-01-01 00:00:00 +24:00",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "请输入 YYYY-MM-DD HH:MM:SS 或 RFC 3339 时间"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "invalid-offset-minute",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "1970-01-01 00:00:00 +00:60",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "请输入 YYYY-MM-DD HH:MM:SS 或 RFC 3339 时间"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "invalid-offset-second",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "1970-01-01 00:00:00 +00:00:60",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "请输入 YYYY-MM-DD HH:MM:SS 或 RFC 3339 时间"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "invalid-offset-width",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "input": {
+        "value": "1970-01-01 00:00:00 +0:00",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "请输入 YYYY-MM-DD HH:MM:SS 或 RFC 3339 时间"
+        },
+        "ok": false
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "large-representable",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "8210266876799000",
+        "timeZone": "Asia/Shanghai"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "+262143-01-01 07:59:59 +08:00"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "over-value",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "值和时区分别最多128 UTF-8字节"
+        },
+        "ok": false
+      },
+      "hostRejects": true,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "over-zone",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "0",
+        "timeZone": "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "值和时区分别最多128 UTF-8字节"
+        },
+        "ok": false
+      },
+      "hostRejects": true,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "unknown-property",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "0",
+        "timeZone": "UTC",
+        "path": "not-read"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请明确填写值和IANA时区"
+        },
+        "ok": false
+      },
+      "hostRejects": true,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "missing-zone",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": "0"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请明确填写值和IANA时区"
+        },
+        "ok": false
+      },
+      "hostRejects": true,
+      "independentPythonSemanticCheck": false
+    },
+    {
+      "id": "non-string-value",
+      "capabilityId": "devtools.timestamp.to_local",
+      "input": {
+        "value": 0,
+        "timeZone": "UTC"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请明确填写值和IANA时区"
+        },
+        "ok": false
+      },
+      "hostRejects": true,
+      "independentPythonSemanticCheck": false
+    }
+  ]
+}

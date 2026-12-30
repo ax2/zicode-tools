@@ -154,7 +154,7 @@ pub(super) fn chart(ui: &mut egui::Ui, output: &Output, view: &mut Bounds) -> (R
             });
         }
     }
-    let grid = Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color);
+    let grid = Stroke::new(1.0_f32, ui.visuals().widgets.noninteractive.bg_stroke.color);
     let text = ui.visuals().text_color();
     for i in 0..=5 {
         let t = i as f32 / 5.0;
@@ -187,7 +187,7 @@ pub(super) fn chart(ui: &mut egui::Ui, output: &Output, view: &mut Bounds) -> (R
             text,
         );
     }
-    let zero = Stroke::new(1.5, ui.visuals().weak_text_color());
+    let zero = Stroke::new(1.5_f32, ui.visuals().weak_text_color());
     for (a, b) in [
         ((view.x_min, 0.0), (view.x_max, 0.0)),
         ((0.0, view.y_min), (0.0, view.y_max)),
@@ -204,7 +204,7 @@ pub(super) fn chart(ui: &mut egui::Ui, output: &Output, view: &mut Bounds) -> (R
             {
                 painter.line_segment(
                     line,
-                    Stroke::new(2.0, color(series.index, ui.visuals().dark_mode)),
+                    Stroke::new(2.0_f32, color(series.index, ui.visuals().dark_mode)),
                 );
             }
         }

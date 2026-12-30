@@ -903,7 +903,7 @@ impl State {
                 ui.painter().rect_stroke(
                     selected,
                     0.0,
-                    egui::Stroke::new(2.0, egui::Color32::from_rgb(45, 145, 255)),
+                    egui::Stroke::new(2.0_f32, egui::Color32::from_rgb(45, 145, 255)),
                     egui::StrokeKind::Inside,
                 );
             }

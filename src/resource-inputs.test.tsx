@@ -67,3 +67,21 @@ it("keeps literal string enum labels and request values while translating built-
     setLocale(locale);
   }
 });
+
+it("checks regex review patterns by UTF-8 bytes without changing generic string limits", () => {
+  const container = document.createElement("div"); document.body.append(container);
+  const schema = { type: "object", required: ["pattern"], properties: { pattern: { type: "string", maxLength: 4096 } } };
+  const good = "中".repeat(1365) + "x";
+  mounted = mountResourceInputs(container, schema, "regex-review");
+  const field = container.querySelector("textarea")!;
+  fireEvent.change(field, { target: { value: good } });
+  expect(mounted.prepare()).toEqual({ input: { pattern: good } });
+  fireEvent.change(field, { target: { value: good + "a" } });
+  expect(mounted.prepare()).toHaveProperty("field", "pattern");
+  expect(field.getAttribute("aria-invalid")).toBe("true");
+  expect(field.value).toBe(good + "a");
+  mounted.destroy();
+  mounted = mountResourceInputs(container, schema);
+  fireEvent.change(container.querySelector("textarea")!, { target: { value: good + "a" } });
+  expect(mounted.prepare()).toEqual({ input: { pattern: good + "a" } });
+});

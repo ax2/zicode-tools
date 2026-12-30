@@ -1,9 +1,9 @@
 import { getLocale, t } from "@zicode/studio-sdk/tools";
 import type { ToolField, ToolScalar } from "./manual-tool-fields";
 
-export function ManualToolInput({ field, id, value, disabled, invalid, compact = false, choiceLabels, onChange, onOmit }: {
+export function ManualToolInput({ field, id, value, disabled, invalid, compact = false, structuredHint, choiceLabels, onChange, onOmit }: {
   field: ToolField; id: string; value?: string; disabled: boolean; invalid: boolean; compact?: boolean;
-  choiceLabels?: ReadonlyMap<string, string>; onChange(value: string): void; onOmit?(): void;
+  structuredHint?: string; choiceLabels?: ReadonlyMap<string, string>; onChange(value: string): void; onOmit?(): void;
 }) {
   function choiceLabel(choice: ToolScalar) {
     const label = typeof choice === "string" ? choiceLabels?.get(choice) : undefined;
@@ -39,7 +39,7 @@ export function ManualToolInput({ field, id, value, disabled, invalid, compact =
       <textarea id={id} className="ui-textarea" rows={4} maxLength={32768} value={value ?? ""} disabled={disabled} aria-invalid={invalid}
         aria-describedby={describedBy} spellCheck={false} placeholder={field.kind === "array" ? "[]" : "{}"}
         onChange={event => changeText(event.currentTarget.value)} />
-      <span id={`${id}-hint`} className="tool-center-source">{t(field.kind === "array" ? "Enter a JSON array (up to 32 KiB)." : "Enter a JSON object (up to 32 KiB).")}</span>
+      <span id={`${id}-hint`} className="tool-center-source">{structuredHint ?? t(field.kind === "array" ? "Enter a JSON array (up to 32 KiB)." : "Enter a JSON object (up to 32 KiB).")}</span>
     </> : <>
       <input id={id} type="text" inputMode={field.kind === "integer" ? "numeric" : "decimal"} className="ui-input" maxLength={128}
         value={value ?? ""} disabled={disabled} aria-invalid={invalid} aria-describedby={describedBy} onChange={event => onChange(event.target.value)} />

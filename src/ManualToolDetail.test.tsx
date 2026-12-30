@@ -964,3 +964,58 @@ it("ignores a previous merge execution failure after switching workspace and can
   expect(vi.mocked(fixture.api.invoke).mock.calls[1][1]).toBe("another-workspace");
   expect(within(fixture.container).getByRole("table").textContent).toContain("new result");
 });
+
+it("requires a confirmed JSON transfer for the receiver and bounds manual inspection before invoking", async () => {
+  const json = { ...tool, pluginId: "com.zicode.devtools.json-object", version: "0.1.1", capabilityId: "devtools.json.object.receive" };
+  const schema = { type: "object", properties: { value: { type: "object", maxProperties: 128 } }, required: ["value"] };
+  const receiver = await mount(json, undefined, schema);
+  expect(receiver.container.querySelector("form")).toBeNull();
+  expect(receiver.container.textContent).toContain("从 JSON 对象结果发起接力");
+  expect(receiver.api.invoke).not.toHaveBeenCalled();
+  const { api, container, submit } = await mount({ ...json, capabilityId: "devtools.json.object.inspect" }, undefined, schema);
+  const field = container.querySelector("textarea")!;
+  for (const value of [{ x: "中".repeat(2730) }, Object.fromEntries(Array.from({ length: 129 }, (_, i) => [i, i])),
+    { x: Array.from({ length: 62 }).reduce<unknown>(v => [v], 0) }]) {
+    const raw = JSON.stringify(value);
+    await act(async () => fireEvent.change(field, { target: { value: raw } }));
+    await submit();
+    expect(api.invoke).not.toHaveBeenCalled();
+    expect(field.value).toBe(raw);
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+  }
+  const value = { x: "a".repeat(8184) };
+  await act(async () => fireEvent.change(field, { target: { value: JSON.stringify(value) } }));
+  await submit();
+  expect(api.invoke).toHaveBeenCalledTimes(1);
+  expect(vi.mocked(api.invoke).mock.calls[0][4]).toEqual({ value });
+});
+
+it.each(["time-zone", "timezone"])("normalizes pasted zones for %s without rewriting drafts or guessing a fold", async id => {
+  const array = id === "time-zone";
+  const capabilityId = "devtools." + id + ".convert";
+  const { api, container, submit, store } = await mount({ ...tool, pluginId: "com.zicode.devtools." + id, version: "0.2.0", capabilityId }, undefined,
+    { type: "object", properties: { targetZones: array ? { type: "array", items: { type: "string" }, minItems: 1, maxItems: 8 } :
+      { type: "string", maxLength: 1024 } }, required: ["targetZones"] });
+  const field = container.querySelector("textarea")!;
+  for (const value of ['["UTC",1]', '["UTC\\nEurope/London"]', "UTC\nUTC", Array.from({ length: 9 }, (_, i) => "zone" + i).join("\n")]) {
+    await act(async () => fireEvent.change(field, { target: { value } }));
+    await submit();
+    expect(api.invoke).not.toHaveBeenCalled();
+  }
+  const names = ["UTC", "Europe/London"], pasted = array ? names.join("\n") : JSON.stringify(names);
+  await act(async () => fireEvent.change(field, { target: { value: pasted } }));
+  const status = (name: string, rows: string[]) => ({ result: { ...envelope("zone response"), data: { text: "zone response", status: name, rows } } });
+  if (array) {
+    for (const name of ["ambiguous", "nonexistent"]) {
+      vi.mocked(api.invoke).mockResolvedValueOnce(status(name, []));
+      await submit();
+      expect(store.mutate).not.toHaveBeenCalled();
+      expect(container.textContent).toContain(name === "ambiguous" ? "此时刻出现两次" : "此本地时刻不存在");
+    }
+    vi.mocked(api.invoke).mockResolvedValueOnce(status("ambiguous", ["UTC"]));
+  }
+  await submit();
+  expect(field.value).toBe(pasted);
+  expect(vi.mocked(api.invoke).mock.calls.at(-1)?.[4]).toEqual({ targetZones: array ? names : names.join("\n") });
+  expect(store.mutate).toHaveBeenCalledTimes(1);
+});

@@ -1,10 +1,11 @@
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { ManualToolInput } from "./ManualToolInput";
-import { prepareToolInput, toolFields } from "./manual-tool-fields";
+import { prepareContractInput } from "./tool-contracts";
+import { toolFields } from "./manual-tool-fields";
 
 /** Reuse the manual tool form; selection never loads or executes a Worker. */
-export function mountResourceInputs(container: HTMLElement, schema: unknown) {
+export function mountResourceInputs(container: HTMLElement, schema: unknown, contract?: "regex-review") {
   const fields = toolFields(schema);
   if (!fields) throw new Error("resource_inputs_unsupported");
   const root = createRoot(container);
@@ -19,7 +20,7 @@ export function mountResourceInputs(container: HTMLElement, schema: unknown) {
   }
   render();
   return {
-    prepare() { const result = prepareToolInput(fields, values); invalid = "field" in result ? result.field : undefined; render(); return result; },
+    prepare() { const result = prepareContractInput(contract, fields, values); invalid = "field" in result ? result.field : undefined; render(); return result; },
     setValues(next: Record<string, number>) {
       for (const field of fields) if (Object.hasOwn(next, field.key)) values[field.key] = String(next[field.key]);
       invalid = undefined;

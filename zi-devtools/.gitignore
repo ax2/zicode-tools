@@ -1,0 +1,8 @@
+/.worktrees/
+/target/
+/dist/
+/release/
+/backups/
+*.pdb
+.env*
+__pycache__/

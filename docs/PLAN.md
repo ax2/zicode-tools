@@ -2,7 +2,7 @@
 
 [实时 Issue](https://github.com/ax2/zicode-tools/issues) · [开放 PR](https://github.com/ax2/zicode-tools/pulls) · [仓库里程碑](https://github.com/ax2/zicode-tools/milestones) · [Project #4](https://github.com/users/ax2/projects/4) · [跨机交接](HANDOFF.md)
 
-本仓负责工具目录、搜索、分类、收藏、最近使用、快捷入口、参数、结果与草稿。ZiDevTools 维护独立实现与版本化插件包。桌面维护插件生命周期、权限、原生执行和持久化。
+本仓负责工具目录、搜索、分类、收藏、最近使用、快捷入口、参数、结果与草稿。本仓同时维护 [ZiDevTools 原生应用、目录与插件包](UNIFIED.md)。桌面维护插件生命周期、权限、原生执行和持久化。
 
 ## 开发顺序
 
@@ -12,9 +12,9 @@
 
 ## 工作清单
 
-以下为 2026-12-27 的交接快照。接手时先查看[按最近更新排序的开放事项](https://github.com/ax2/zicode-tools/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc)。保留每项的验收要求、原始评论和 GitHub 依赖。
+[合仓 #41](https://github.com/ax2/zicode-tools/issues/41) 统一开发与排期。[P1 兼容性 #39](https://github.com/ax2/zicode-tools/issues/39) 继续跟踪原始签名包、旧授权和宿主验收。接手时先查看[按最近更新排序的开放事项](https://github.com/ax2/zicode-tools/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc)。保留每项的验收要求、原始评论和 GitHub 依赖。
 
-当次核对时没有开放的本仓 Issue。上面的维护方向是后续选题依据，开展具体改动前在本仓登记。
+工具目录中的实现状态与 Studio 验收状态分开记录。开展具体改动前先查重，在本仓登记并加入 Project #4。
 
 ## 与桌面的边界
 

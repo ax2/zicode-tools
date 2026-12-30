@@ -4,6 +4,8 @@
 
 ## 从哪里开始
 
+同一次克隆已包含完整的 [ZiDevTools 原生工程](../zi-devtools/README.md)。按[统一开发说明](UNIFIED.md)恢复工具链，在工具中心会话接续两端工作。历史签名包、用户授权和本机草稿须分别核对。
+
 2026-12-27 核对的正式版本为 [v0.1.1](https://github.com/ax2/zicode-tools/releases/tag/v0.1.1)，发布提交 [2c89ce7274](https://github.com/ax2/zicode-tools/commit/2c89ce72740c95dfe0ae551b59a7e1636ad76aac)。新开发先获取远端 main，再确认对应 Issue 和 PR 的最新提交。复现已发布版本时使用标签。
 
 建议单独开一个工具中心独立会话。只改本仓，先读 [AGENTS.md](../AGENTS.md) 和 [计划](PLAN.md)。从 [Project #4](https://github.com/users/ax2/projects/4) 按 Repository 筛选 ax2/zicode-tools，核对模块、负责会话、优先级与依赖。无需复制另一台机器的会话、开发缓存或整套桌面仓库。

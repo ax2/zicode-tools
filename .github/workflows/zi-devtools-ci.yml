@@ -1,0 +1,161 @@
+name: ZiDevTools CI
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['zi-devtools/**', '.github/workflows/zi-devtools-ci.yml']
+  pull_request:
+    paths: ['zi-devtools/**', '.github/workflows/zi-devtools-ci.yml']
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: zi-devtools
+jobs:
+  quality:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@1.88.0
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-wasip1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "zi-devtools -> target"
+      - run: python scripts/sync_tools.py --check
+      - run: python scripts/verify_regex_vendor.py
+      - run: python scripts/verify_studio_contract.py
+      - run: python scripts/sync_studio_plugin_map.py --check
+      - run: python scripts/sync_diagnostics_plugin.py --check
+      - run: python scripts/sync_transforms_plugin.py --check
+      - run: python scripts/sync_inspect_plugin.py --check
+      - run: python scripts/sync_trace_plugin.py --check
+      - run: python -m unittest discover -s scripts/tests -p test_plugin_proof.py
+      - run: python -m unittest discover -s scripts/tests -p test_catalog_validation.py
+      - run: python -m unittest discover -s scripts -p test_provider_provenance.py
+      - run: cargo fmt --check
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - name: Native Shell cascade and literal command invocation (isolated association)
+        shell: pwsh
+        run: |
+          cargo build --example explorer_shell_probe --features ui-preview --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $probeDir = Join-Path $env:RUNNER_TEMP 'zi-shell-probe'
+          New-Item -ItemType Directory -Path $probeDir -Force | Out-Null
+          & ./target/debug/examples/explorer_shell_probe.exe $probeDir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./target/debug/examples/explorer_shell_probe.exe $probeDir --extended-paths
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-shell-probe
+          path: ${{ runner.temp }}/zi-shell-probe/shell-proof*.json
+          if-no-files-found: ignore
+      - name: JSON core native64 and WASI32 portability (fixed fixture only)
+        shell: pwsh
+        run: |
+          cargo build -p zi-json-core --example portability --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build -p zi-json-core --example portability --profile plugin --target wasm32-wasip1 --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_json_core_portability.py --output "$env:RUNNER_TEMP/json-core-portability.json"
+          exit $LASTEXITCODE
+      - name: Real native and WASI text contract parity
+        shell: pwsh
+        run: |
+          cargo build -p zi-text-wasi --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build -p zi-text-wasi --locked --profile plugin --target wasm32-wasip1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_text_wasi.py --wasm target/wasm32-wasip1/plugin/zi-text-wasi.wasm --native target/debug/zi-text-wasi.exe --output "$env:RUNNER_TEMP/text-wasi-parity.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_transforms_wasi.py --wasm target/wasm32-wasip1/plugin/zi-text-wasi.wasm --native target/debug/zi-text-wasi.exe --output-dir "$env:RUNNER_TEMP/transforms-parity"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install jsonschema==4.25.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_transforms_schema.py --fixtures "$env:RUNNER_TEMP/transforms-parity" --output "$env:RUNNER_TEMP/transforms-schema-proof.json"
+          exit $LASTEXITCODE
+      - name: Experimental proposal.2 JSON adapter functional parity
+        shell: pwsh
+        run: |
+          cargo build -p zi-fields-wasi --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build -p zi-fields-wasi --profile plugin --target wasm32-wasip1 --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_fields_wasi.py --output "$env:RUNNER_TEMP/fields-functional.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_regex_program_limits.py --output "$env:RUNNER_TEMP/regex-program-limits.json"
+          exit $LASTEXITCODE
+      - name: Text diff native and WASI clock diagnostic (not Host acceptance)
+        shell: pwsh
+        run: |
+          cargo build -p zi-diff-core --example clock_probe --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build -p zi-diff-core --example clock_probe --profile plugin --target wasm32-wasip1 --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_diff_clock.py --output "$env:RUNNER_TEMP/diff-clock-diagnostic.json"
+          exit $LASTEXITCODE
+      - name: Character core WASI target compilation
+        run: cargo check -p zi-character-core --profile plugin --target wasm32-wasip1 --locked
+      - name: Character input scope proposal (structure only)
+        run: python scripts/verify_character_proposal.py
+      - name: Draft multi-field v0.1.0 schema and byte budgets
+        run: python scripts/verify_fields_proposal.py --proposal-version 0.1.0
+      - name: Draft multi-field v0.1.1 query fields and byte budgets
+        run: python scripts/verify_fields_proposal.py --proposal-version 0.1.1
+      - name: Draft multi-field v0.1.2 clock requirements and errors
+        run: python scripts/verify_fields_proposal.py --proposal-version 0.1.2
+      - name: Experimental proposal.3 five-operation parity and clock handling
+        shell: pwsh
+        run: |
+          cargo build -p zi-compare-wasi --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build -p zi-compare-wasi --profile plugin --target wasm32-wasip1 --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_compare_wasi.py --output "$env:RUNNER_TEMP/compare-functional.json"
+          exit $LASTEXITCODE
+      - name: Real native and WASI format inspection parity
+        shell: pwsh
+        run: |
+          cargo build -p zi-inspect-wasi --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build -p zi-inspect-wasi --locked --profile plugin --target wasm32-wasip1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_transforms_wasi.py --plugin inspect --wasm target/wasm32-wasip1/plugin/zi-inspect-wasi.wasm --native target/debug/zi-inspect-wasi.exe --output-dir "$env:RUNNER_TEMP/inspect-parity"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_transforms_schema.py --plugin inspect --fixtures "$env:RUNNER_TEMP/inspect-parity" --output "$env:RUNNER_TEMP/inspect-schema-proof.json"
+          exit $LASTEXITCODE
+      - name: Real native and WASI complete trace parity
+        shell: pwsh
+        run: |
+          cargo build -p zi-trace-wasi --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build -p zi-trace-wasi --locked --profile plugin --target wasm32-wasip1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_transforms_wasi.py --plugin trace --wasm target/wasm32-wasip1/plugin/zi-trace-wasi.wasm --native target/debug/zi-trace-wasi.exe --output-dir "$env:RUNNER_TEMP/trace-parity"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_transforms_schema.py --plugin trace --fixtures "$env:RUNNER_TEMP/trace-parity" --output "$env:RUNNER_TEMP/trace-schema-proof.json"
+          exit $LASTEXITCODE
+      - name: Real native and WASI diagnostics proposal parity
+        shell: pwsh
+        run: |
+          cargo build -p zi-diagnostics-wasi --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build -p zi-diagnostics-wasi --locked --profile plugin --target wasm32-wasip1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_diagnostics_wasi.py --wasm target/wasm32-wasip1/plugin/zi-diagnostics-wasi.wasm --native target/debug/zi-diagnostics-wasi.exe --output "$env:RUNNER_TEMP/diagnostics-wasi-parity.json"
+          exit $LASTEXITCODE
+      - name: Isolated Windows clipboard interoperability
+        run: cargo run --locked --features ui-preview --example clipboard_fixture

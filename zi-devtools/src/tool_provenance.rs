@@ -83,7 +83,7 @@ mod tests {
             ("image-tools", "1.7.1"),
             ("screenshot-workbench", "0.15.0"),
             ("image-batch", "1.4.0"),
-            ("image-metadata", "1.4.0"),
+            ("image-metadata", "1.4.1"),
             ("image-workflow", "0.12.0"),
         ] {
             let provenance = current_for_tool(id).unwrap();

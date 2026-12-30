@@ -1,0 +1,29 @@
+{
+  "contract": "zicode.devtools-plugin/1.0.0-rc.1",
+  "packageId": "com.zicode.devtools.timezone",
+  "packageVersion": "0.2.0",
+  "tools": [
+    {
+      "sourceToolId": "time-zone",
+      "sourceVersion": "0.1.3",
+      "capabilityId": "devtools.timezone.check",
+      "title": "本地时间有效性检查",
+      "scope": "检查明确IANA时区的本地时间是否唯一、重复或不存在；显示两个重复候选，或前后有效分钟，不自动调整输入。"
+    },
+    {
+      "sourceToolId": "time-zone",
+      "sourceVersion": "0.1.3",
+      "capabilityId": "devtools.timezone.convert",
+      "title": "多时区时间转换",
+      "scope": "将本地时间转换到最多8个IANA时区，每行一个；夏令时重复时刻需明确选择较早/较晚，不存在时间拒绝猜测。显示UTC、各地时间、偏移和缩写。"
+    },
+    {
+      "sourceToolId": "time-zone",
+      "sourceVersion": "0.1.3",
+      "operationId": "devtools.timezone.workbench",
+      "kind": "view-operation",
+      "title": "时区工作台",
+      "scope": "只打开专用时区界面；计算通过原两项公开WASI能力显式执行。"
+    }
+  ]
+}

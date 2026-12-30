@@ -1,0 +1,21 @@
+{
+  "contract": "zicode.devtools-plugin/1.0.0-rc.1",
+  "packageId": "com.zicode.devtools.random",
+  "packageVersion": "0.1.0",
+  "tools": [
+    {
+      "sourceToolId": "random",
+      "sourceVersion": "1.0.2",
+      "capabilityId": "devtools.random.secure",
+      "title": "安全随机字符串",
+      "scope": "使用系统安全随机源生成字符串；seed不参与生成。长度1–256、数量1–100，字符集去重排序后2–256个非空白、非控制字符。"
+    },
+    {
+      "sourceToolId": "random",
+      "sourceVersion": "1.0.2",
+      "capabilityId": "devtools.random.seeded",
+      "title": "可复现随机字符串",
+      "scope": "相同参数和种子生成相同测试数据；不得用作密码或令牌。种子为0至18446744073709551615的十进制文本，保留全部64位。"
+    }
+  ]
+}

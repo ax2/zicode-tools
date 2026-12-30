@@ -1,0 +1,14 @@
+{
+  "contract": "zicode.devtools-plugin/1.0.0-rc.1",
+  "packageId": "com.zicode.devtools.uuid",
+  "packageVersion": "0.1.0",
+  "tools": [
+    {
+      "sourceToolId": "uuid",
+      "sourceVersion": "1.0.2",
+      "capabilityId": "devtools.uuid.generate",
+      "title": "生成 UUID v4",
+      "scope": "生成一个随机UUID v4；无输入、无调用者种子，随机源失败明确返回错误。"
+    }
+  ]
+}

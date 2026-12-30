@@ -9,3 +9,4 @@ rust-version = "1.88"
 regex-syntax = "0.8.11"
 anyhow = "1.0"
 regex = "1.13.1"
+regex-automata = { version = "=0.4.18", default-features = false, features = ["meta", "syntax", "std"] }

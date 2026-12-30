@@ -216,9 +216,14 @@ fn read(root: &str, tx: &Transaction) -> Result<Ledger> {
         "安装记录含未知值，保留现状"
     );
     let bytes = &bytes[..size as usize];
-    ensure!(bytes.len() >= 2 && bytes.len() % 2 == 0, "安装记录编码无效");
+    ensure!(
+        bytes.len() >= 2 && bytes.len().is_multiple_of(2),
+        "安装记录编码无效"
+    );
     let mut units: Vec<_> = bytes
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
         .collect();
     ensure!(units.pop() == Some(0), "安装记录缺少结束标记");

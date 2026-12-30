@@ -30,6 +30,8 @@ manifest['contributes'] = dict(
                    'NFKC may change text meaning; character attention flags are not a full security audit. ' if a['sourceToolId'] == 'unicode' else '') + 'No file or network access.',
                   capability='devtools.inspect.' + a['id'], inputSchema=copy.deepcopy(schema)) for a in actions])
 apply_manifest(manifest)
+# Directory metadata describes accepted input, rather than every output format.
+next(c for c in manifest['contributes']['capabilities'] if c['id'] == 'devtools.inspect.color.convert')['directory']['description'] = '输入 HEX 颜色（#RGB 或 #RRGGBB），输出 RGB 和 HSL；不接受 RGB/HSL 输入，也不读取屏幕颜色。'
 catalog = dict(contract='zicode.devtools-plugin/1.0.0-rc.1', packageId=manifest['id'], packageVersion=manifest['version'],
                source=dict(revision='REPLACE_WITH_PROVIDER_SOURCE_REVISION', dirty=True),
                tools=[dict(sourceToolId=a['sourceToolId'], toolId='devtools.inspect.' + a['id'], capabilityId='devtools.inspect.' + a['id'],

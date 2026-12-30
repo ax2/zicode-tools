@@ -1,0 +1,1196 @@
+{
+  "schemaVersion": 1,
+  "independentImplementation": "Python original SplitMix64 and scalar-sorted alphabet; secure output validated by shape and membership, never exact-byte comparison.",
+  "cases": [
+    {
+      "id": "seeded-defaults",
+      "capabilityId": "devtools.random.seeded",
+      "input": {},
+      "ok": true,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "{\n  \"mode\": \"可复现测试数据；不得用作密码或令牌\",\n  \"values\": [\n    \"K2HJm5SZKizyarRmpS6VcOKG\",\n    \"FGpU62pTSTK2G0-3XtBGn9eM\",\n    \"ij07ZQpA0ukuL55eynJLxa9Q\",\n    \"mg1SjDwQxS32IuPo1PM6nFTp\",\n    \"rBANuz-XPUXs2JdqTSOCFXtY\"\n  ]\n}"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-minimum",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 1,
+        "count": 1,
+        "alphabet": "ab",
+        "seed": "0"
+      },
+      "ok": true,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "{\n  \"mode\": \"可复现测试数据；不得用作密码或令牌\",\n  \"values\": [\n    \"b\"\n  ]\n}"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-original-vector",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 8,
+        "count": 2,
+        "alphabet": "cbaabc",
+        "seed": "42"
+      },
+      "ok": true,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "{\n  \"mode\": \"可复现测试数据；不得用作密码或令牌\",\n  \"values\": [\n    \"bbaababc\",\n    \"bccbcbcc\"\n  ]\n}"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-maximum-u64",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 20,
+        "count": 3,
+        "alphabet": "abc",
+        "seed": "18446744073709551615"
+      },
+      "ok": true,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "{\n  \"mode\": \"可复现测试数据；不得用作密码或令牌\",\n  \"values\": [\n    \"cabaabbcabbbbbbbbaac\",\n    \"aaacaacccabcccccacaa\",\n    \"cbcabccabbacacaaaccb\"\n  ]\n}"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-leading-zero-seed",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 10,
+        "count": 2,
+        "seed": "00042"
+      },
+      "ok": true,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "{\n  \"mode\": \"可复现测试数据；不得用作密码或令牌\",\n  \"values\": [\n    \"K2HJm5SZKi\",\n    \"zyarRmpS6V\"\n  ]\n}"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-above-js-safe-integer",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 16,
+        "count": 3,
+        "seed": "9007199254740993"
+      },
+      "ok": true,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "{\n  \"mode\": \"可复现测试数据；不得用作密码或令牌\",\n  \"values\": [\n    \"rXvM-_S9UEt9uAJs\",\n    \"0jBY225szcZYLd9P\",\n    \"GEqsRSvbtYqBVDE_\"\n  ]\n}"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-unicode-sorted-deduplicated",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 48,
+        "count": 3,
+        "alphabet": "😃😀字a字😀",
+        "seed": "7"
+      },
+      "ok": true,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "{\n  \"mode\": \"可复现测试数据；不得用作密码或令牌\",\n  \"values\": [\n    \"😃a😀😃😀字😀😀字字😃a😀a😀a😃😃字a😃字字😃a字😀😃😃字aaa😀字😃a字😃😃字字aa😀😀😃😀\",\n    \"😀a😀😀😀😀😃😃😀😃😀😀😀😀😀a字😃字😃😃😀😀字a字a字😀aa😃😃😀😃😀😀😃😀字😀字a字字😀😃😀\",\n    \"a😀a字😃😃a字😀aa字😀a😀😀a字字😃😃a😃😃a😃😀字a😃😀😀😀😃😃字aa😀😀😃😀a😃😀😃😃a\"\n  ]\n}"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-escaped-characters",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 64,
+        "count": 3,
+        "alphabet": "\"\\",
+        "seed": "99"
+      },
+      "ok": true,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "{\n  \"mode\": \"可复现测试数据；不得用作密码或令牌\",\n  \"values\": [\n    \"\\\\\\\"\\\\\\\\\\\"\\\\\\\\\\\\\\\"\\\"\\\\\\\"\\\\\\\"\\\"\\\\\\\"\\\"\\\"\\\\\\\\\\\"\\\"\\\"\\\"\\\\\\\"\\\"\\\\\\\"\\\"\\\"\\\\\\\\\\\"\\\"\\\"\\\"\\\"\\\"\\\"\\\\\\\\\\\"\\\\\\\"\\\\\\\"\\\\\\\\\\\"\\\\\\\"\\\\\\\\\\\\\\\\\\\\\\\"\\\"\\\"\\\\\\\\\\\\\",\n    \"\\\"\\\\\\\"\\\"\\\"\\\"\\\\\\\"\\\\\\\\\\\"\\\\\\\"\\\\\\\\\\\\\\\\\\\"\\\\\\\\\\\\\\\\\\\"\\\\\\\"\\\\\\\"\\\\\\\"\\\"\\\"\\\"\\\"\\\\\\\"\\\"\\\"\\\"\\\\\\\\\\\"\\\"\\\\\\\"\\\"\\\\\\\"\\\\\\\\\\\"\\\\\\\\\\\"\\\\\\\"\\\"\\\"\\\"\\\"\\\\\\\\\\\"\\\\\\\"\",\n    \"\\\"\\\"\\\"\\\"\\\\\\\"\\\\\\\"\\\"\\\\\\\\\\\\\\\"\\\"\\\\\\\"\\\\\\\"\\\\\\\"\\\"\\\\\\\\\\\"\\\"\\\"\\\"\\\\\\\"\\\\\\\\\\\"\\\\\\\"\\\\\\\\\\\"\\\\\\\\\\\"\\\"\\\\\\\\\\\\\\\"\\\"\\\\\\\"\\\"\\\\\\\\\\\\\\\\\\\"\\\"\\\"\\\\\\\"\\\\\\\\\\\\\\\\\\\\\\\"\"\n  ]\n}"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-maximum-length",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 256,
+        "count": 1
+      },
+      "ok": true,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "{\n  \"mode\": \"可复现测试数据；不得用作密码或令牌\",\n  \"values\": [\n    \"K2HJm5SZKizyarRmpS6VcOKGFGpU62pTSTK2G0-3XtBGn9eMij07ZQpA0ukuL55eynJLxa9Qmg1SjDwQxS32IuPo1PM6nFTprBANuz-XPUXs2JdqTSOCFXtYDqqDCjg84arw0KhDiTxwuHN_z1OkHKfUjAR8u0IhtTmRtA22dUxePpNeJF4jtbdphdaGZrcs4Ds6OlLpNxyxFG1mGfYGIAWcwKAw6sLGi_69xHBCf-ee-sosIKjkA0GzPoIgJEBi\"\n  ]\n}"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-maximum-count",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 1,
+        "count": 100
+      },
+      "ok": true,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "{\n  \"mode\": \"可复现测试数据；不得用作密码或令牌\",\n  \"values\": [\n    \"K\",\n    \"2\",\n    \"H\",\n    \"J\",\n    \"m\",\n    \"5\",\n    \"S\",\n    \"Z\",\n    \"K\",\n    \"i\",\n    \"z\",\n    \"y\",\n    \"a\",\n    \"r\",\n    \"R\",\n    \"m\",\n    \"p\",\n    \"S\",\n    \"6\",\n    \"V\",\n    \"c\",\n    \"O\",\n    \"K\",\n    \"G\",\n    \"F\",\n    \"G\",\n    \"p\",\n    \"U\",\n    \"6\",\n    \"2\",\n    \"p\",\n    \"T\",\n    \"S\",\n    \"T\",\n    \"K\",\n    \"2\",\n    \"G\",\n    \"0\",\n    \"-\",\n    \"3\",\n    \"X\",\n    \"t\",\n    \"B\",\n    \"G\",\n    \"n\",\n    \"9\",\n    \"e\",\n    \"M\",\n    \"i\",\n    \"j\",\n    \"0\",\n    \"7\",\n    \"Z\",\n    \"Q\",\n    \"p\",\n    \"A\",\n    \"0\",\n    \"u\",\n    \"k\",\n    \"u\",\n    \"L\",\n    \"5\",\n    \"5\",\n    \"e\",\n    \"y\",\n    \"n\",\n    \"J\",\n    \"L\",\n    \"x\",\n    \"a\",\n    \"9\",\n    \"Q\",\n    \"m\",\n    \"g\",\n    \"1\",\n    \"S\",\n    \"j\",\n    \"D\",\n    \"w\",\n    \"Q\",\n    \"x\",\n    \"S\",\n    \"3\",\n    \"2\",\n    \"I\",\n    \"u\",\n    \"P\",\n    \"o\",\n    \"1\",\n    \"P\",\n    \"M\",\n    \"6\",\n    \"n\",\n    \"F\",\n    \"T\",\n    \"p\",\n    \"r\",\n    \"B\",\n    \"A\",\n    \"N\"\n  ]\n}"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-all-256-characters",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 256,
+        "count": 1,
+        "alphabet": "😀😁😂😃😄😅😆😇😈😉😊😋😌😍😎😏😐😑😒😓😔😕😖😗😘😙😚😛😜😝😞😟😠😡😢😣😤😥😦😧😨😩😪😫😬😭😮😯😰😱😲😳😴😵😶😷😸😹😺😻😼😽😾😿🙀🙁🙂🙃🙄🙅🙆🙇🙈🙉🙊🙋🙌🙍🙎🙏🙐🙑🙒🙓🙔🙕🙖🙗🙘🙙🙚🙛🙜🙝🙞🙟🙠🙡🙢🙣🙤🙥🙦🙧🙨🙩🙪🙫🙬🙭🙮🙯🙰🙱🙲🙳🙴🙵🙶🙷🙸🙹🙺🙻🙼🙽🙾🙿🚀🚁🚂🚃🚄🚅🚆🚇🚈🚉🚊🚋🚌🚍🚎🚏🚐🚑🚒🚓🚔🚕🚖🚗🚘🚙🚚🚛🚜🚝🚞🚟🚠🚡🚢🚣🚤🚥🚦🚧🚨🚩🚪🚫🚬🚭🚮🚯🚰🚱🚲🚳🚴🚵🚶🚷🚸🚹🚺🚻🚼🚽🚾🚿🛀🛁🛂🛃🛄🛅🛆🛇🛈🛉🛊🛋🛌🛍🛎🛏🛐🛑🛒🛓🛔🛕🛖🛗🛘🛙🛚🛛🛜🛝🛞🛟🛠🛡🛢🛣🛤🛥🛦🛧🛨🛩🛪🛫🛬🛭🛮🛯🛰🛱🛲🛳🛴🛵🛶🛷🛸🛹🛺🛻🛼🛽🛾🛿"
+      },
+      "ok": true,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "{\n  \"mode\": \"可复现测试数据；不得用作密码或令牌\",\n  \"values\": [\n    \"🚕😃🙒🚔🛲😆🙝🚤🛕🚮🚿🚾🛦🚷🛜🛲🙵😝😇🙠🛨🚙🛕🚑🙐😑😵😟😇🙃🙵🙞🚝🛞🙕🙃😑🙁🙀🚄😢😹🚌😑😳🛊🚪🛗🙮🛯🙁😈😤🙛😵🙋😁🚺🚰🚺😖🚆🙆🚪🚾🚳🙔😖🚽🙦🛊🙛🛲🙬😂🚝😯🙎😼😛🛽🛝🚄🛃🙓🛺🙚🛴😂🙚😗🛇🙳🛐😞🙵🙷😌🛋🚘🙺😿😀🙢🙚🙟🙢🚸🙃🛔🛩🛶🚞😝🛙🙍🙐😢🙹🙣🙎🛶😶🙎😍😯🙬😉😅🙦🛷🛼😁🛕🚭🛎🚮🛞🙽🛼🙺🚒🙘🚥🙿🛂🙙🚰😒🛕🚫🙟🙯🚋😜🚉😺😁🚓🛭🙹🛞🚲🙜😹🛋🛃🙃😩🙟😽😪😚🙵😘😪🙔😐🙅🛯🙹🛧🙩🙵😭🚩🚦🚑😤🙷🚨🚸🙅😎😸🛇😙🛱🛖🛵😘🙽🛾🛽🛐🙑🙂🛲🛑😫🚣😑🛓🚋🛡🛨😼🚕😋🛼🛇🙸🙖😑🚮🛥🙇🚊🙽🛒🚌🙍🙫🛀😪🚪🛀🛸🙴🙸😓🚕🛯🙰😋🚁😑🚿😚🛴🙓🚬🛔🙏🚌🛮\"\n  ]\n}"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-rejection-129",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 256,
+        "count": 2,
+        "alphabet": "ЀЁЂЃЄЅІЇЈЉЊЋЌЍЎЏАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяѐёђѓєѕіїјљњћќѝўџѠѡѢѣѤѥѦѧѨѩѪѫѬѭѮѯѰѱѲѳѴѵѶѷѸѹѺѻѼѽѾѿҀ"
+      },
+      "ok": true,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": {
+          "text": "{\n  \"mode\": \"可复现测试数据；不得用作密码或令牌\",\n  \"values\": [\n    \"ТШѸйЁЛдѓЙевѶЅѳРъѴмаЀмТЛПеѣѿЇПѝѪЍЗдђХЦЩѡѭМџѳЖѱѢЧЊЙЗФѫМЖзйщФЙѭЛЏЊѳѓїѡѐУсЇкѾЋЅИрКщЀўЕАИъйєБѽЪѬЦѱвѱАѡуЯєМѤѭщѱїЬеБЦоѯўДвфЮЎгыѪЎѥлГѱѹѭѴуцПЂоїѸѺИѤЏєюГМѮћгѸѭЋЛхДЇўѡЀѨлфаёЀѾЌЩРЈяЩтьмсфпѩхѰЙэѹЍїўєЁЏэЀЙпццЄёПЧѧѯѩЊйНѦѫДѱЩѕѓєдфУћЂѯѝіэшѠЏэѶЩфѲКшВѡИѫъѤѷїсЏОєѰЌФМТѮѩѿМѻћѽЂ\",\n    \"ЕфЮћмѯхзххЬьљсѬЂДѪЯѥыќмрѧњЛђіѠѓююАѤОзҀъфѩѴЗоьпЊўѺВѴвѥпрдСЙѲЕџіќрѨдМЂѲЙЅѩѸѡшьЭѸѫЏІѾјѻќЦЬѯвщѐъѝЌАѰѴЮҀѫаѧѥѕЗнЬезЁёИѨХвгЃЅѳЇвЛрѤюАцѳЉњЏзКѿҀЅҀХуЎєЏЬѼѩЫњРВсВѠѕЬѾѿѮѳѵтѷНВдіИпЛВѽуНљЭћЃѠѣЌНЋяУЇІжєџРйбЋІЈѕюКѻдђѿџњИПЇМѬБоьгЭѲсѿЎѭѺЦЖБфкџПњюѴѨїцѰЕѭбЩВѡЋЧЄѷтыЄЉѭјњцќЍЋѕз\"\n  ]\n}"
+        },
+        "error": null,
+        "ok": true
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-length-zero",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 0
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "length 范围 1–256；count 范围 1–100"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "seeded-length-too-large",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 257
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "length 范围 1–256；count 范围 1–100"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "seeded-count-zero",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "count": 0
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "length 范围 1–256；count 范围 1–100"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "seeded-count-too-large",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "count": 101
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "length 范围 1–256；count 范围 1–100"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "seeded-length-fraction",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": 1.5
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "seeded-length-string",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "length": "24"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "seeded-alphabet-empty",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "alphabet": ""
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "字符集去重后需包含 2–256 个非空白、非控制字符"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-one-distinct-character",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "alphabet": "aaaa"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "字符集去重后需包含 2–256 个非空白、非控制字符"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-space",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "alphabet": "a b"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "字符集去重后需包含 2–256 个非空白、非控制字符"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-control",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "alphabet": "a\nb"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "字符集去重后需包含 2–256 个非空白、非控制字符"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-unicode-space",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "alphabet": "a b"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "字符集去重后需包含 2–256 个非空白、非控制字符"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-257-distinct",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "alphabet": "ЀЁЂЃЄЅІЇЈЉЊЋЌЍЎЏАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяѐёђѓєѕіїјљњћќѝўџѠѡѢѣѤѥѦѧѨѩѪѫѬѭѮѯѰѱѲѳѴѵѶѷѸѹѺѻѼѽѾѿҀҁ҂҃҄҅҆҇҈҉ҊҋҌҍҎҏҐґҒғҔҕҖҗҘҙҚқҜҝҞҟҠҡҢңҤҥҦҧҨҩҪҫҬҭҮүҰұҲҳҴҵҶҷҸҹҺһҼҽҾҿӀӁӂӃӄӅӆӇӈӉӊӋӌӍӎӏӐӑӒӓӔӕӖӗӘәӚӛӜӝӞӟӠӡӢӣӤӥӦӧӨөӪӫӬӭӮӯӰӱӲӳӴӵӶӷӸӹӺӻӼӽӾӿԀ"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "字符集去重后需包含 2–256 个非空白、非控制字符"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-seed-overflow",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "seed": "18446744073709551616"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "种子需为0至18446744073709551615的十进制文本"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-seed-negative",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "seed": "-1"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "种子需为0至18446744073709551615的十进制文本"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-seed-empty",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "seed": ""
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "种子需为0至18446744073709551615的十进制文本"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-seed-plus",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "seed": "+1"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "种子需为0至18446744073709551615的十进制文本"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-seed-fraction",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "seed": "1.5"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "种子需为0至18446744073709551615的十进制文本"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-seed-spaces",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "seed": " 42"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "种子需为0至18446744073709551615的十进制文本"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "seeded-seed-numeric",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "seed": 42
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "seeded-seed-null",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "seed": null
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "seeded-unknown-field",
+      "capabilityId": "devtools.random.seeded",
+      "input": {
+        "private": "not-echoed"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "seeded-null-input",
+      "capabilityId": "devtools.random.seeded",
+      "input": null,
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "seeded-array-input",
+      "capabilityId": "devtools.random.seeded",
+      "input": [],
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "secure-defaults",
+      "capabilityId": "devtools.random.secure",
+      "input": {},
+      "ok": true,
+      "nativeExpected": null,
+      "hostRejects": false
+    },
+    {
+      "id": "secure-minimum",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 1,
+        "count": 1,
+        "alphabet": "ab",
+        "seed": "0"
+      },
+      "ok": true,
+      "nativeExpected": null,
+      "hostRejects": false
+    },
+    {
+      "id": "secure-original-vector",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 8,
+        "count": 2,
+        "alphabet": "cbaabc",
+        "seed": "42"
+      },
+      "ok": true,
+      "nativeExpected": null,
+      "hostRejects": false
+    },
+    {
+      "id": "secure-maximum-u64",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 20,
+        "count": 3,
+        "alphabet": "abc",
+        "seed": "18446744073709551615"
+      },
+      "ok": true,
+      "nativeExpected": null,
+      "hostRejects": false
+    },
+    {
+      "id": "secure-leading-zero-seed",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 10,
+        "count": 2,
+        "seed": "00042"
+      },
+      "ok": true,
+      "nativeExpected": null,
+      "hostRejects": false
+    },
+    {
+      "id": "secure-above-js-safe-integer",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 16,
+        "count": 3,
+        "seed": "9007199254740993"
+      },
+      "ok": true,
+      "nativeExpected": null,
+      "hostRejects": false
+    },
+    {
+      "id": "secure-unicode-sorted-deduplicated",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 48,
+        "count": 3,
+        "alphabet": "😃😀字a字😀",
+        "seed": "7"
+      },
+      "ok": true,
+      "nativeExpected": null,
+      "hostRejects": false
+    },
+    {
+      "id": "secure-escaped-characters",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 64,
+        "count": 3,
+        "alphabet": "\"\\",
+        "seed": "99"
+      },
+      "ok": true,
+      "nativeExpected": null,
+      "hostRejects": false
+    },
+    {
+      "id": "secure-maximum-length",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 256,
+        "count": 1
+      },
+      "ok": true,
+      "nativeExpected": null,
+      "hostRejects": false
+    },
+    {
+      "id": "secure-maximum-count",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 1,
+        "count": 100
+      },
+      "ok": true,
+      "nativeExpected": null,
+      "hostRejects": false
+    },
+    {
+      "id": "secure-all-256-characters",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 256,
+        "count": 1,
+        "alphabet": "😀😁😂😃😄😅😆😇😈😉😊😋😌😍😎😏😐😑😒😓😔😕😖😗😘😙😚😛😜😝😞😟😠😡😢😣😤😥😦😧😨😩😪😫😬😭😮😯😰😱😲😳😴😵😶😷😸😹😺😻😼😽😾😿🙀🙁🙂🙃🙄🙅🙆🙇🙈🙉🙊🙋🙌🙍🙎🙏🙐🙑🙒🙓🙔🙕🙖🙗🙘🙙🙚🙛🙜🙝🙞🙟🙠🙡🙢🙣🙤🙥🙦🙧🙨🙩🙪🙫🙬🙭🙮🙯🙰🙱🙲🙳🙴🙵🙶🙷🙸🙹🙺🙻🙼🙽🙾🙿🚀🚁🚂🚃🚄🚅🚆🚇🚈🚉🚊🚋🚌🚍🚎🚏🚐🚑🚒🚓🚔🚕🚖🚗🚘🚙🚚🚛🚜🚝🚞🚟🚠🚡🚢🚣🚤🚥🚦🚧🚨🚩🚪🚫🚬🚭🚮🚯🚰🚱🚲🚳🚴🚵🚶🚷🚸🚹🚺🚻🚼🚽🚾🚿🛀🛁🛂🛃🛄🛅🛆🛇🛈🛉🛊🛋🛌🛍🛎🛏🛐🛑🛒🛓🛔🛕🛖🛗🛘🛙🛚🛛🛜🛝🛞🛟🛠🛡🛢🛣🛤🛥🛦🛧🛨🛩🛪🛫🛬🛭🛮🛯🛰🛱🛲🛳🛴🛵🛶🛷🛸🛹🛺🛻🛼🛽🛾🛿"
+      },
+      "ok": true,
+      "nativeExpected": null,
+      "hostRejects": false
+    },
+    {
+      "id": "secure-rejection-129",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 256,
+        "count": 2,
+        "alphabet": "ЀЁЂЃЄЅІЇЈЉЊЋЌЍЎЏАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяѐёђѓєѕіїјљњћќѝўџѠѡѢѣѤѥѦѧѨѩѪѫѬѭѮѯѰѱѲѳѴѵѶѷѸѹѺѻѼѽѾѿҀ"
+      },
+      "ok": true,
+      "nativeExpected": null,
+      "hostRejects": false
+    },
+    {
+      "id": "secure-length-zero",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 0
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "length 范围 1–256；count 范围 1–100"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "secure-length-too-large",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 257
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "length 范围 1–256；count 范围 1–100"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "secure-count-zero",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "count": 0
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "length 范围 1–256；count 范围 1–100"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "secure-count-too-large",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "count": 101
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "length 范围 1–256；count 范围 1–100"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "secure-length-fraction",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": 1.5
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "secure-length-string",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "length": "24"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "secure-alphabet-empty",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "alphabet": ""
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "字符集去重后需包含 2–256 个非空白、非控制字符"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "secure-one-distinct-character",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "alphabet": "aaaa"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "字符集去重后需包含 2–256 个非空白、非控制字符"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "secure-space",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "alphabet": "a b"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "字符集去重后需包含 2–256 个非空白、非控制字符"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "secure-control",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "alphabet": "a\nb"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "字符集去重后需包含 2–256 个非空白、非控制字符"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "secure-unicode-space",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "alphabet": "a b"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "字符集去重后需包含 2–256 个非空白、非控制字符"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "secure-257-distinct",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "alphabet": "ЀЁЂЃЄЅІЇЈЉЊЋЌЍЎЏАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяѐёђѓєѕіїјљњћќѝўџѠѡѢѣѤѥѦѧѨѩѪѫѬѭѮѯѰѱѲѳѴѵѶѷѸѹѺѻѼѽѾѿҀҁ҂҃҄҅҆҇҈҉ҊҋҌҍҎҏҐґҒғҔҕҖҗҘҙҚқҜҝҞҟҠҡҢңҤҥҦҧҨҩҪҫҬҭҮүҰұҲҳҴҵҶҷҸҹҺһҼҽҾҿӀӁӂӃӄӅӆӇӈӉӊӋӌӍӎӏӐӑӒӓӔӕӖӗӘәӚӛӜӝӞӟӠӡӢӣӤӥӦӧӨөӪӫӬӭӮӯӰӱӲӳӴӵӶӷӸӹӺӻӼӽӾӿԀ"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "字符集去重后需包含 2–256 个非空白、非控制字符"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "secure-seed-overflow",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "seed": "18446744073709551616"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "种子需为0至18446744073709551615的十进制文本"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "secure-seed-negative",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "seed": "-1"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "种子需为0至18446744073709551615的十进制文本"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "secure-seed-empty",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "seed": ""
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "种子需为0至18446744073709551615的十进制文本"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "secure-seed-plus",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "seed": "+1"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "种子需为0至18446744073709551615的十进制文本"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "secure-seed-fraction",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "seed": "1.5"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "种子需为0至18446744073709551615的十进制文本"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "secure-seed-spaces",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "seed": " 42"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "种子需为0至18446744073709551615的十进制文本"
+        },
+        "ok": false
+      },
+      "hostRejects": false
+    },
+    {
+      "id": "secure-seed-numeric",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "seed": 42
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "secure-seed-null",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "seed": null
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "secure-unknown-field",
+      "capabilityId": "devtools.random.secure",
+      "input": {
+        "private": "not-echoed"
+      },
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "secure-null-input",
+      "capabilityId": "devtools.random.secure",
+      "input": null,
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "secure-array-input",
+      "capabilityId": "devtools.random.secure",
+      "input": [],
+      "ok": false,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效，请使用整数长度/数量和十进制文本种子"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    }
+  ]
+}

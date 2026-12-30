@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 2,
+  "id": "com.zicode.devtools.regex-replace",
+  "name": "ZiDevTools Regex Review",
+  "displayName": "ZiDevTools 正则匹配与替换",
+  "description": "查看完整匹配明细、所选捕获组和替换结果，不改写输入文件。",
+  "version": "0.2.0",
+  "publisher": "zicode",
+  "license": "MIT",
+  "engines": {
+    "zicode": ">=0.5.3 <1.0.0",
+    "pluginApi": "^1.0.0"
+  },
+  "requiredProfiles": {
+    "resource.wasi.regex.review.v1": "=1.0.0-preview.1",
+    "output.schema.v1": "=1.0.0-rc.1",
+    "resource.output.types.v1": "=1.0.0-preview.1",
+    "resource.input.types.v1": "=1.0.0-preview.1",
+    "tool.directory.v1": "=1.0.0-preview.1"
+  },
+  "activationEvents": [
+    "onCapability:devtools.regex.replace.resources"
+  ],
+  "runtime": {
+    "wasi": "runtime/tools.wasm",
+    "resourceInputProfile": "resource.wasi.input.draft2",
+    "resourceOutputProfile": "resource.wasi.output.draft1"
+  },
+  "contributes": {
+    "activities": [],
+    "views": [],
+    "commands": [],
+    "piTools": [],
+    "capabilities": [
+      {
+        "id": "devtools.regex.replace.resources",
+        "title": "正则匹配与替换",
+        "description": "先查看全部匹配位置与所选捕获组完整文本，再显式生成替换预览。原文2MiB、模板64KiB、模式4096UTF-8字节、最多1000条匹配；输入文件不修改。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "title": "操作",
+              "enum": [
+                "Match details",
+                "Replacement preview"
+              ]
+            },
+            "pattern": {
+              "type": "string",
+              "title": "正则表达式（最多4096 UTF-8字节）",
+              "maxLength": 4096
+            },
+            "matchIndex": {
+              "type": "integer",
+              "title": "查看第几条匹配（从1开始）",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 1
+            },
+            "groupIndex": {
+              "type": "integer",
+              "title": "查看捕获组编号（0表示整条匹配）",
+              "minimum": 0,
+              "maximum": 2048,
+              "default": 0
+            }
+          },
+          "required": [
+            "mode",
+            "pattern"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true,
+                  "type": "boolean"
+                },
+                "matches": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "inputByteLength": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2097152
+                },
+                "inputUnchanged": {
+                  "const": true,
+                  "type": "boolean"
+                },
+                "resourceLabels": {
+                  "type": "array",
+                  "maxItems": 2,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Matched text",
+                      "Captured text",
+                      "Replacement result"
+                    ]
+                  }
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 229376
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "mode": {
+                  "type": "string",
+                  "const": "Match details"
+                },
+                "groupCount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2049
+                },
+                "selectedMatchIndex": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "selectedGroupIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2048
+                },
+                "selectedMatchAvailable": {
+                  "type": "boolean"
+                },
+                "selectedGroupExists": {
+                  "type": "boolean"
+                },
+                "selectedGroupParticipated": {
+                  "type": "boolean"
+                },
+                "matchedByteStart": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2097152
+                },
+                "matchedByteEnd": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2097152
+                },
+                "capturedByteStart": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2097152
+                },
+                "capturedByteEnd": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2097152
+                }
+              },
+              "required": [
+                "ok",
+                "matches",
+                "inputByteLength",
+                "inputUnchanged",
+                "resourceLabels",
+                "data",
+                "mode",
+                "groupCount",
+                "selectedMatchIndex",
+                "selectedGroupIndex",
+                "selectedMatchAvailable",
+                "selectedGroupExists",
+                "selectedGroupParticipated",
+                "matchedByteStart",
+                "matchedByteEnd",
+                "capturedByteStart",
+                "capturedByteEnd"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true,
+                  "type": "boolean"
+                },
+                "matches": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "inputByteLength": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2097152
+                },
+                "inputUnchanged": {
+                  "const": true,
+                  "type": "boolean"
+                },
+                "resourceLabels": {
+                  "type": "array",
+                  "maxItems": 2,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Matched text",
+                      "Captured text",
+                      "Replacement result"
+                    ]
+                  }
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 229376
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "mode": {
+                  "type": "string",
+                  "const": "Replacement preview"
+                },
+                "outputByteLength": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2097152
+                },
+                "mimeType": {
+                  "type": "string",
+                  "const": "text/plain"
+                }
+              },
+              "required": [
+                "ok",
+                "matches",
+                "inputByteLength",
+                "inputUnchanged",
+                "resourceLabels",
+                "data",
+                "mode",
+                "outputByteLength",
+                "mimeType"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": false,
+                  "type": "boolean"
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_INPUT",
+                        "INPUT_TOO_LARGE"
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "模式最多4096字节、输入最多2MiB、替换模板最多64KiB",
+                        "无法生成替换预览；请检查正则语法、1000条匹配上限及2MiB结果上限",
+                        "输入文本和替换模板必须是有效UTF-8",
+                        "调用结构无效或超出大小限制",
+                        "调用结构或资源描述无效",
+                        "输入资源超过该角色的大小限制",
+                        "匹配编号须为1至1000，捕获组编号须为0至2048",
+                        "无法预览匹配明细；请检查正则语法及1000条匹配上限"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "maxResultBytes": 262144,
+        "executionProfile": "resource.wasi.regex.review.v1",
+        "resourceInputMax": 2,
+        "resourceInputMimeTypes": [
+          "text/plain"
+        ],
+        "directory": {
+          "categoryId": "text",
+          "aliases": [
+            "regex replace",
+            "正则替换",
+            "捕获组替换",
+            "文本替换预览",
+            "正则匹配与替换",
+            "正则替换预览",
+            "匹配明细",
+            "捕获组预览"
+          ],
+          "description": "先查看全部匹配位置与所选捕获组完整文本，再显式生成替换预览。原文2MiB、模板64KiB、模式4096UTF-8字节、最多1000条匹配；输入文件不修改。"
+        }
+      }
+    ]
+  },
+  "permissions": {
+    "required": [
+      {
+        "name": "resource.read",
+        "reason": "仅在明确确认后读取原文和替换模板两个文本资源快照。"
+      }
+    ],
+    "optional": []
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 2,
+  "id": "com.zicode.devtools.uuid",
+  "name": "ZiDevTools UUID",
+  "displayName": "ZiDevTools UUID",
+  "description": "点击执行生成一个随机UUID v4，无需参数；使用WASI安全随机接口，不接受调用者种子，随机源失败时不返回固定或种子结果。",
+  "version": "0.1.0",
+  "publisher": "zicode",
+  "license": "MIT",
+  "engines": {
+    "zicode": ">=0.5.3 <1.0.0",
+    "pluginApi": "^1.0.0"
+  },
+  "requiredProfiles": {
+    "tool.directory.v1": "=1.0.0-preview.1",
+    "output.schema.v1": "=1.0.0-rc.1"
+  },
+  "activationEvents": [
+    "onCapability:devtools.uuid.generate"
+  ],
+  "runtime": {
+    "wasi": "runtime/tools.wasm"
+  },
+  "contributes": {
+    "activities": [],
+    "views": [],
+    "capabilities": [
+      {
+        "id": "devtools.uuid.generate",
+        "title": "生成 UUID v4",
+        "description": "点击执行生成一个随机UUID v4，无需参数；使用WASI安全随机接口，不接受调用者种子，随机源失败时不返回固定或种子结果。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "maxResultBytes": 1024,
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "UUID",
+            "GUID",
+            "UUIDv4",
+            "随机标识符",
+            "唯一标识符"
+          ],
+          "description": "点击执行生成一个随机UUID v4，无需参数；使用WASI安全随机接口，不接受调用者种子，随机源失败时不返回固定或种子结果。"
+        }
+      }
+    ],
+    "commands": [],
+    "piTools": [
+      {
+        "name": "devtools_uuid_generate",
+        "title": "生成 UUID v4",
+        "description": "点击执行生成一个随机UUID v4，无需参数；使用WASI安全随机接口，不接受调用者种子，随机源失败时不返回固定或种子结果。",
+        "capability": "devtools.uuid.generate",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "permissions": {
+    "required": [],
+    "optional": [
+      {
+        "name": "pi.tools.register",
+        "reason": "允许将UUID生成注册到本机AI工具目录。"
+      }
+    ]
+  }
+}

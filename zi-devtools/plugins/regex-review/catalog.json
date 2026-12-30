@@ -1,0 +1,14 @@
+{
+  "contract": "zicode.devtools-plugin/1.0.0-rc.1",
+  "packageId": "com.zicode.devtools.regex-replace",
+  "packageVersion": "0.2.0",
+  "tools": [
+    {
+      "sourceToolId": "regex-replace",
+      "sourceVersion": "0.3.0",
+      "capabilityId": "devtools.regex.replace.resources",
+      "title": "正则匹配与替换",
+      "scope": "先查看全部匹配位置与所选捕获组完整文本，再显式生成替换预览。原文2MiB、模板64KiB、模式4096UTF-8字节、最多1000条匹配；输入文件不修改。"
+    }
+  ]
+}

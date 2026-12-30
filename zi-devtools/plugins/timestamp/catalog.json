@@ -1,0 +1,21 @@
+{
+  "contract": "zicode.devtools-plugin/1.0.0-rc.1",
+  "packageId": "com.zicode.devtools.timestamp",
+  "packageVersion": "0.1.0",
+  "tools": [
+    {
+      "sourceToolId": "timestamp",
+      "sourceVersion": "1.0.3",
+      "capabilityId": "devtools.timestamp.to_local",
+      "title": "时间戳转日期时间",
+      "scope": "输入整数时间戳和IANA时区；保留原生规则：绝对值大于100亿按毫秒除1000，其余按秒。输出日期时间和数值偏移，历史秒级偏移保留秒。"
+    },
+    {
+      "sourceToolId": "timestamp",
+      "sourceVersion": "1.0.3",
+      "capabilityId": "devtools.timestamp.to_unix",
+      "title": "日期时间转时间戳",
+      "scope": "输入 YYYY-MM-DD HH:MM:SS、RFC3339，或本工具带偏移显示结果，转换为Unix秒。无偏移时按IANA时区解释；显式偏移优先；夏令时重复或不存在的本地时间明确拒绝。"
+    }
+  ]
+}

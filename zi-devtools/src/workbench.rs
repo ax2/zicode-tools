@@ -13,7 +13,6 @@ use anyhow::{Context, Result, anyhow, bail};
 use eframe::egui::{self, RichText};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use sha2::{Digest, Sha256, Sha512};
 use std::{
     collections::BTreeSet,
     fs::{File, OpenOptions},
@@ -908,8 +907,7 @@ pub fn hash_file(
     if !before.is_file() {
         bail!("仅支持普通文件");
     }
-    let mut sha256 = Sha256::new();
-    let mut sha512 = Sha512::new();
+    let mut hashes = zi_files_core::FileHasher::default();
     let mut buffer = [0u8; 65536];
     let mut bytes = 0u64;
     let mut last = 0;
@@ -921,8 +919,7 @@ pub fn hash_file(
         if read == 0 {
             break;
         }
-        sha256.update(&buffer[..read]);
-        sha512.update(&buffer[..read]);
+        hashes.update(&buffer[..read]);
         bytes += read as u64;
         if bytes - last >= 4 * 1024 * 1024 {
             progress(bytes, before.len());
@@ -941,12 +938,13 @@ pub fn hash_file(
         bail!("已取消");
     }
     progress(bytes, bytes);
+    let hashes = hashes.finish();
     Ok(FileDigest {
         source,
         path,
         bytes,
-        sha256: format!("{:x}", sha256.finalize()),
-        sha512: format!("{:x}", sha512.finalize()),
+        sha256: hashes.sha256,
+        sha512: hashes.sha512,
     })
 }
 enum HashEvent {
@@ -1277,7 +1275,7 @@ pub fn card(ui: &mut egui::Ui, body: impl FnOnce(&mut egui::Ui)) {
     egui::Frame::new()
         .fill(ui.visuals().window_fill)
         .stroke(egui::Stroke::new(
-            1.0,
+            1.0_f32,
             ui.visuals().widgets.noninteractive.bg_stroke.color,
         ))
         .corner_radius(12)

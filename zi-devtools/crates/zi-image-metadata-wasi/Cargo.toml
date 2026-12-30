@@ -1,0 +1,23 @@
+[package]
+name = "zi-image-metadata-wasi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+
+[dependencies]
+anyhow = "1.0"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+image = { version = "0.25.8", default-features = false, features = ["png", "jpeg", "webp"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+zi-image-core = { path = "../zi-image-core" }
+
+[[bin]]
+name = "zi-image-metadata-wasi"
+path = "src/main.rs"
+
+[[bin]]
+name = "zi-image-metadata-native"
+path = "src/native.rs"

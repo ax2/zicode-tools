@@ -546,6 +546,7 @@ fn route(id: &str) -> Option<(Page, Option<ToolKind>)> {
             "csv-merge" => Page::Data,
             "files" => Page::Files,
             "http" => Page::Http,
+            "curl-import" => Page::Http,
             "diff" => Page::Diff,
             "network" => Page::Network,
             "plugins" => Page::Plugins,

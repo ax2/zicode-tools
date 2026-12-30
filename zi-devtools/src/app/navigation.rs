@@ -1098,7 +1098,7 @@ impl DevToolsApp {
                         egui::pos2(rect.left() + 6.0, y),
                         egui::pos2(rect.right() - 6.0, y),
                     ],
-                    egui::Stroke::new(2.0, self.colors.accent),
+                    egui::Stroke::new(2.0_f32, self.colors.accent),
                 );
             }
             if let Some(payload) = drop_response.dnd_release_payload::<CollectionDragPayload>()

@@ -11,6 +11,7 @@ pub mod clipboard;
 pub mod clock;
 pub mod commands;
 pub mod config;
+pub mod curl_import;
 pub mod dev_tools;
 pub mod diagnostics;
 pub mod directory_compare;

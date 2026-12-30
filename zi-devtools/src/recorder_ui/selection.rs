@@ -89,7 +89,7 @@ impl RecorderState {
             ui.painter().rect_stroke(
                 selection,
                 2.0,
-                Stroke::new(2.0, Color32::from_rgb(120, 195, 255)),
+                Stroke::new(2.0_f32, Color32::from_rgb(120, 195, 255)),
                 StrokeKind::Inside,
             );
             if let Some(region) = crop {

@@ -488,3 +488,10 @@ pub fn image_art_bytes(bytes: &[u8], width: u32) -> anyhow::Result<String> {
 
 #[cfg(test)]
 mod tests;
+
+/// Inspect supplied image dimensions without allocating its decoded pixels.
+pub fn image_dimensions(bytes: &[u8]) -> anyhow::Result<(u32, u32)> {
+    Ok(image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()?
+        .into_dimensions()?)
+}

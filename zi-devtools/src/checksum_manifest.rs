@@ -15,8 +15,8 @@ use std::{
     },
 };
 
-const MAX_FILES: usize = 64;
-const MAX_MANIFEST: u64 = 32 * 1024;
+const MAX_FILES: usize = zi_files_core::manifest::MAX_FILES;
+const MAX_MANIFEST: u64 = zi_files_core::manifest::MAX_MANIFEST as u64;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Verdict {
@@ -33,56 +33,11 @@ pub struct Check {
 }
 
 fn safe_name(name: &str) -> Result<()> {
-    ensure!(
-        !name.is_empty() && name != "." && name != ".." && !name.ends_with(['.', ' ']),
-        "文件名为空或无效"
-    );
-    ensure!(
-        !name
-            .chars()
-            .any(|c| c.is_control()
-                || matches!(c, '/' | '\\' | ':' | '<' | '>' | '"' | '|' | '?' | '*')),
-        "清单只允许 Windows 普通文件名，不允许路径分隔符或保留字符"
-    );
-    let stem = name
-        .split('.')
-        .next()
-        .unwrap_or_default()
-        .to_ascii_uppercase();
-    ensure!(
-        !matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
-            && !((stem.starts_with("COM") || stem.starts_with("LPT"))
-                && stem.len() == 4
-                && stem.as_bytes()[3].is_ascii_digit()
-                && stem.as_bytes()[3] != b'0'),
-        "清单不允许 Windows 设备名"
-    );
-    Ok(())
+    zi_files_core::manifest::safe_name(name).map_err(anyhow::Error::msg)
 }
 
 fn parse(text: &str) -> Result<Vec<(String, String)>> {
-    ensure!(text.len() <= MAX_MANIFEST as usize, "清单超过 32 KiB");
-    let mut entries = Vec::new();
-    let mut seen = HashSet::new();
-    for (i, line) in text.lines().enumerate() {
-        if line.trim().is_empty() {
-            continue;
-        }
-        let (hash, name) = line
-            .split_once("  ")
-            .with_context(|| format!("第 {} 行不是 SHA256SUMS 格式", i + 1))?;
-        ensure!(
-            hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit()),
-            "第 {} 行 SHA-256 摘要无效",
-            i + 1
-        );
-        safe_name(name).with_context(|| format!("第 {} 行文件名无效", i + 1))?;
-        ensure!(seen.insert(name.to_lowercase()), "清单有重复文件名：{name}");
-        entries.push((hash.to_ascii_lowercase(), name.to_owned()));
-        ensure!(entries.len() <= MAX_FILES, "清单最多 64 个文件");
-    }
-    ensure!(!entries.is_empty(), "清单为空");
-    Ok(entries)
+    zi_files_core::manifest::parse(text).map_err(anyhow::Error::msg)
 }
 
 fn ordinary_file(path: &Path) -> Result<()> {
@@ -117,12 +72,9 @@ pub fn generate(paths: &[PathBuf], cancel: &AtomicBool) -> Result<String> {
         safe_name(name)?;
         ensure!(seen.insert(name.to_lowercase()), "文件名重复：{name}");
         let digest = hash_file(path.clone(), cancel, |_, _| {})?;
-        lines.push(format!("{}  {}", digest.sha256, name));
+        lines.push((digest.sha256, name.to_owned()));
     }
-    lines.sort_by_key(|line| line.to_lowercase());
-    let text = format!("{}\n", lines.join("\n"));
-    ensure!(text.len() <= MAX_MANIFEST as usize, "生成的清单超过 32 KiB");
-    Ok(text)
+    zi_files_core::manifest::format(&lines).map_err(anyhow::Error::msg)
 }
 
 pub fn verify(manifest: &Path, cancel: &AtomicBool) -> Result<Vec<Check>> {

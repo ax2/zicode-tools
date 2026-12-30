@@ -6017,6 +6017,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "zi-cron-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "serde_json",
+]
+
+[[package]]
+name = "zi-cron-wasi"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "zi-cron-core",
+]
+
+[[package]]
+name = "zi-data-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "qrcode",
+ "serde_json",
+ "zi-table-core",
+]
+
+[[package]]
 name = "zi-date-calculator-wasi"
 version = "0.1.0"
 dependencies = [
@@ -6086,12 +6114,16 @@ dependencies = [
  "zi-clipboard-compose-core",
  "zi-clock-snapshot-core",
  "zi-conversation-core",
+ "zi-cron-core",
+ "zi-data-core",
  "zi-diagnostics-core",
  "zi-diff-core",
  "zi-directory-compare-wasi",
  "zi-document-text-core",
  "zi-duplicate-files-wasi",
  "zi-embedding-core",
+ "zi-encoding-core",
+ "zi-files-core",
  "zi-flow-recipe-core",
  "zi-html-clip-core",
  "zi-ics-preview-core",
@@ -6106,6 +6138,7 @@ dependencies = [
  "zi-knowledge-keyword-core",
  "zi-knowledge-source-core",
  "zi-log-core",
+ "zi-markdown-core",
  "zi-matrix-core",
  "zi-mcp-export-core",
  "zi-memo-text-core",
@@ -6114,6 +6147,7 @@ dependencies = [
  "zi-prompt-template-core",
  "zi-python-env-report-core",
  "zi-rag-eval-core",
+ "zi-random-core",
  "zi-recording-chapters-core",
  "zi-regex-core",
  "zi-rename-core",
@@ -6123,8 +6157,10 @@ dependencies = [
  "zi-table-core",
  "zi-text-core",
  "zi-time-zone-core",
+ "zi-timestamp-core",
  "zi-tool-collections-core",
  "zi-trace-core",
+ "zi-uuid-core",
  "zip",
 ]
 
@@ -6226,6 +6262,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "zi-encoding-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chardetng",
+ "encoding_rs",
+]
+
+[[package]]
+name = "zi-encoding-wasi"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "serde",
+ "serde_json",
+ "zi-encoding-core",
+]
+
+[[package]]
 name = "zi-expression-calculator-wasi"
 version = "0.1.0"
 dependencies = [
@@ -6242,6 +6297,23 @@ dependencies = [
  "serde_json",
  "zi-json-core",
  "zi-regex-core",
+]
+
+[[package]]
+name = "zi-files-core"
+version = "0.1.0"
+dependencies = [
+ "sha2",
+]
+
+[[package]]
+name = "zi-files-wasi"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "serde",
+ "serde_json",
+ "zi-files-core",
 ]
 
 [[package]]
@@ -6327,6 +6399,19 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "image",
+]
+
+[[package]]
+name = "zi-image-metadata-wasi"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "image",
+ "serde",
+ "serde_json",
+ "sha2",
+ "zi-image-core",
 ]
 
 [[package]]
@@ -6531,6 +6616,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "zi-manifest-wasi"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "zi-files-core",
+]
+
+[[package]]
+name = "zi-markdown-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "pulldown-cmark",
+]
+
+[[package]]
+name = "zi-markdown-wasi"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+ "sha2",
+ "zi-markdown-core",
+]
+
+[[package]]
 name = "zi-matrix-core"
 version = "0.1.0"
 dependencies = [
@@ -6708,6 +6821,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "zi-random-core"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "zi-random-wasi"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "zi-random-core",
+]
+
+[[package]]
 name = "zi-recording-chapters-core"
 version = "0.1.0"
 dependencies = [
@@ -6729,7 +6860,20 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "regex",
+ "regex-automata",
  "regex-syntax",
+]
+
+[[package]]
+name = "zi-regex-replace-wasi"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "regex-automata",
+ "regex-syntax",
+ "serde",
+ "serde_json",
+ "zi-regex-core",
 ]
 
 [[package]]
@@ -6836,6 +6980,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "zi-studio-compare-wasi"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "zi-compare-wasi",
+]
+
+[[package]]
+name = "zi-studio-compute-wasi"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64",
+ "png 0.18.1",
+ "serde",
+ "serde_json",
+ "zi-character-core",
+ "zi-data-core",
+]
+
+[[package]]
 name = "zi-table-core"
 version = "0.1.0"
 dependencies = [
@@ -6939,6 +7105,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "zi-timestamp-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "chrono-tz 0.10.4",
+]
+
+[[package]]
+name = "zi-timestamp-wasi"
+version = "0.1.0"
+dependencies = [
+ "chrono-tz 0.10.4",
+ "serde",
+ "serde_json",
+ "zi-timestamp-core",
+]
+
+[[package]]
+name = "zi-timezone-wasi"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "chrono-tz 0.10.4",
+ "serde",
+ "serde_json",
+ "zi-time-zone-core",
+]
+
+[[package]]
 name = "zi-tool-collections-core"
 version = "0.1.0"
 dependencies = [
@@ -6974,6 +7170,24 @@ version = "0.1.0"
 dependencies = [
  "zi-text-core",
  "zi-trace-core",
+]
+
+[[package]]
+name = "zi-uuid-core"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
+name = "zi-uuid-wasi"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "zi-uuid-core",
 ]
 
 [[package]]

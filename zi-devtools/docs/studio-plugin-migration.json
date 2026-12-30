@@ -472,6 +472,45 @@
     {
       "sourceToolId": "timestamp",
       "title": "时间戳",
+      "sourceVersion": "1.0.3",
+      "sourceStatus": "implemented",
+      "migration": "await_host",
+      "pluginStatus": "not_delivered",
+      "candidateCapabilities": [],
+      "pilotCapabilities": [],
+      "operationScopes": [
+        {
+          "scopeKind": "declared_standalone_scope",
+          "scope": "Unix 时间戳与本地时间转换；共享纯Rust核心，支持带偏移显示时间反向转换及历史秒级偏移；原生仍使用系统时区",
+          "sourceStatus": "implemented",
+          "sourceVersion": "1.0.3",
+          "pluginStatus": "not_delivered",
+          "blockingReason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
+        }
+      ],
+      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/timestamp/plugin.json",
+          "packageId": "com.zicode.devtools.timestamp",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.timestamp.to_local",
+          "sourceVersion": "1.0.3",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/timestamp/plugin.json",
+          "packageId": "com.zicode.devtools.timestamp",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.timestamp.to_unix",
+          "sourceVersion": "1.0.3",
+          "executionSurface": "wasi"
+        }
+      ]
+    },
+    {
+      "sourceToolId": "uuid",
+      "title": "UUID",
       "sourceVersion": "1.0.2",
       "sourceStatus": "implemented",
       "migration": "await_host",
@@ -481,35 +520,24 @@
       "operationScopes": [
         {
           "scopeKind": "declared_standalone_scope",
-          "scope": "Unix 时间戳与本地时间转换",
+          "scope": "生成随机 UUID v4；原生与独立WASI共用核心，主要界面入口在安全随机源失败时明确返回错误，不采用固定种子回退。",
           "sourceStatus": "implemented",
           "sourceVersion": "1.0.2",
           "pluginStatus": "not_delivered",
           "blockingReason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
         }
       ],
-      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
-    },
-    {
-      "sourceToolId": "uuid",
-      "title": "UUID",
-      "sourceVersion": "1.0.1",
-      "sourceStatus": "implemented",
-      "migration": "await_host",
-      "pluginStatus": "not_delivered",
-      "candidateCapabilities": [],
-      "pilotCapabilities": [],
-      "operationScopes": [
+      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。",
+      "sourcePlugins": [
         {
-          "scopeKind": "declared_standalone_scope",
-          "scope": "生成随机 UUID v4",
-          "sourceStatus": "implemented",
-          "sourceVersion": "1.0.1",
-          "pluginStatus": "not_delivered",
-          "blockingReason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
+          "manifest": "plugins/uuid/plugin.json",
+          "packageId": "com.zicode.devtools.uuid",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.uuid.generate",
+          "sourceVersion": "1.0.2",
+          "executionSurface": "wasi"
         }
-      ],
-      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
+      ]
     },
     {
       "sourceToolId": "jwt",
@@ -584,7 +612,17 @@
           "design": "docs/regex-plugin-design.md"
         }
       ],
-      "reason": "正则工具1.0.9为单个Unicode标量重复增加轻量识别，避开HIR展开解析的fuel开销；265项native/WASI功能和260项Wasmtime 10M fuel矩阵通过，Host未验收，更大复杂语法预算仍待验证。"
+      "reason": "正则工具1.0.9为单个Unicode标量重复增加轻量识别，避开HIR展开解析的fuel开销；265项native/WASI功能和260项Wasmtime 10M fuel矩阵通过，Host未验收，更大复杂语法预算仍待验证。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/compare/plugin.json",
+          "packageId": "com.zicode.devtools.compare",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.compare.regex.matches",
+          "sourceVersion": "1.0.9",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "number",
@@ -726,7 +764,17 @@
           "coreStatus": "standalone_shared_core_native_tests_and_wasi_compile_pass_no_adapter"
         }
       ],
-      "reason": "仅计算部分可提取；完整字符工具的主动复制、图片资源读取与TXT保存需分别协商Host授权，不用文字子集代替完整工具。"
+      "reason": "仅计算部分可提取；完整字符工具的主动复制、图片资源读取与TXT保存需分别协商Host授权，不用文字子集代替完整工具。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.ascii.table",
+          "sourceVersion": "1.0.1",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "symbol-library",
@@ -750,7 +798,17 @@
           "coreStatus": "standalone_shared_core_native_tests_and_wasi_compile_pass_no_adapter"
         }
       ],
-      "reason": "仅计算部分可提取；完整字符工具的主动复制、图片资源读取与TXT保存需分别协商Host授权，不用文字子集代替完整工具。"
+      "reason": "仅计算部分可提取；完整字符工具的主动复制、图片资源读取与TXT保存需分别协商Host授权，不用文字子集代替完整工具。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.symbols.search",
+          "sourceVersion": "1.0.1",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "ascii-art",
@@ -774,7 +832,25 @@
           "coreStatus": "standalone_shared_core_native_tests_and_wasi_compile_pass_no_adapter"
         }
       ],
-      "reason": "仅计算部分可提取；完整字符工具的主动复制、图片资源读取与TXT保存需分别协商Host授权，不用文字子集代替完整工具。"
+      "reason": "仅计算部分可提取；完整字符工具的主动复制、图片资源读取与TXT保存需分别协商Host授权，不用文字子集代替完整工具。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.art.banner",
+          "sourceVersion": "1.0.1",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.art.image",
+          "sourceVersion": "1.0.1",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "qr",
@@ -795,12 +871,22 @@
           "blockingReason": "文本/数据纯计算迁移候选；需抽离核心、确定有界协议并实际构建验收，尚未接入。"
         }
       ],
-      "reason": "文本/数据纯计算迁移候选；需抽离核心、确定有界协议并实际构建验收，尚未接入。"
+      "reason": "文本/数据纯计算迁移候选；需抽离核心、确定有界协议并实际构建验收，尚未接入。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.qr.png",
+          "sourceVersion": "1.0.2",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "color",
       "title": "颜色转换",
-      "sourceVersion": "1.0.2",
+      "sourceVersion": "1.0.3",
       "sourceStatus": "implemented",
       "migration": "compute_candidate",
       "pluginStatus": "candidate",
@@ -813,8 +899,8 @@
           "operationId": "color.convert",
           "title": "HEX / RGB / HSL",
           "scopeKind": "complete_inspection_operation_within_plugin_budget",
-          "scope": "HEX、RGB、HSL 颜色表示",
-          "sourceVersion": "1.0.2",
+          "scope": "输入HEX颜色（#RGB或#RRGGBB）并显示HEX、RGB、HSL；不接受RGB/HSL输入，不读取屏幕颜色。",
+          "sourceVersion": "1.0.3",
           "pluginStatus": "candidate",
           "core": "zi-inspect-core/0.1.1",
           "adapter": "zi-inspect-wasi/0.1.1",
@@ -1537,7 +1623,33 @@
           "blockingReason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
         }
       ],
-      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
+      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.table.json",
+          "sourceVersion": "1.13.1",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.table.csv",
+          "sourceVersion": "1.13.1",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.table.query",
+          "sourceVersion": "1.13.1",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "files",
@@ -1558,12 +1670,22 @@
           "blockingReason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
         }
       ],
-      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
+      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/files/plugin.json",
+          "packageId": "com.zicode.devtools.files",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.files.hash",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "http",
       "title": "HTTP 请求调试",
-      "sourceVersion": "1.0.2",
+      "sourceVersion": "1.1.0",
       "sourceStatus": "implemented",
       "migration": "await_host",
       "pluginStatus": "not_delivered",
@@ -1572,9 +1694,9 @@
       "operationScopes": [
         {
           "scopeKind": "declared_standalone_scope",
-          "scope": "请求标签、站点配置、响应查看和脱敏历史；结构化保留有界响应正文，可选择将完整响应或有效 UTF-8 文本正文接力给兼容工具，二进制/未知媒体类型不伪装为文本",
+          "scope": "请求标签、站点配置、响应查看和脱敏历史；结构化保留有界响应正文，可选择将完整响应或有效 UTF-8 文本正文接力给兼容工具，二进制/未知媒体类型不伪装为文本 支持 HEAD、OPTIONS；cURL 导入在独立标签建立草稿，保留原有请求，明确发送前不联网。",
           "sourceStatus": "implemented",
-          "sourceVersion": "1.0.2",
+          "sourceVersion": "1.1.0",
           "pluginStatus": "not_delivered",
           "blockingReason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
         }
@@ -1607,7 +1729,17 @@
           "design": "docs/text-diff-plugin-design.md"
         }
       ],
-      "reason": "1.0.3已通过263功能/时钟、258原预算、512混合文本对照、869原生回归与优化构建/隔离服务；258项独立冷启动全部通过（最长3277.577ms）；View/Host待验收，固定矩阵不证明全部合法输入性能，插件未交付。"
+      "reason": "1.0.3已通过263功能/时钟、258原预算、512混合文本对照、869原生回归与优化构建/隔离服务；258项独立冷启动全部通过（最长3277.577ms）；View/Host待验收，固定矩阵不证明全部合法输入性能，插件未交付。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/compare/plugin.json",
+          "packageId": "com.zicode.devtools.compare",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.compare.text.diff",
+          "sourceVersion": "1.0.3",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "network",
@@ -1698,7 +1830,17 @@
           "design": "docs/json-plugin-design.md"
         }
       ],
-      "reason": "完整JSON核心已共享；字段实验适配220项native/WASI、原预算及冷启动本次全部通过（最高842.455ms）；更大和复杂正则预算仍需完整验证，Host尚未验收。"
+      "reason": "完整JSON核心已共享；字段实验适配220项native/WASI、原预算及冷启动本次全部通过（最高842.455ms）；更大和复杂正则预算仍需完整验证，Host尚未验收。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/compare/plugin.json",
+          "packageId": "com.zicode.devtools.compare",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.compare.json.path",
+          "sourceVersion": "1.0.3",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "json-diff",
@@ -1725,7 +1867,25 @@
           "design": "docs/json-plugin-design.md"
         }
       ],
-      "reason": "完整JSON核心已共享；字段实验适配220项native/WASI、原预算及冷启动本次全部通过（最高842.455ms）；更大和复杂正则预算仍需完整验证，Host尚未验收。"
+      "reason": "完整JSON核心已共享；字段实验适配220项native/WASI、原预算及冷启动本次全部通过（最高842.455ms）；更大和复杂正则预算仍需完整验证，Host尚未验收。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/compare/plugin.json",
+          "packageId": "com.zicode.devtools.compare",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.compare.json.diff.ordered",
+          "sourceVersion": "1.0.4",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compare/plugin.json",
+          "packageId": "com.zicode.devtools.compare",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.compare.json.diff.unordered",
+          "sourceVersion": "1.0.4",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "data-schema",
@@ -1746,7 +1906,33 @@
           "blockingReason": "文本/数据纯计算迁移候选；需抽离核心、确定有界协议并实际构建验收，尚未接入。"
         }
       ],
-      "reason": "文本/数据纯计算迁移候选；需抽离核心、确定有界协议并实际构建验收，尚未接入。"
+      "reason": "文本/数据纯计算迁移候选；需抽离核心、确定有界协议并实际构建验收，尚未接入。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.quality.json",
+          "sourceVersion": "1.0.2",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.quality.csv",
+          "sourceVersion": "1.0.2",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.quality.tsv",
+          "sourceVersion": "1.0.2",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "data-transform",
@@ -1767,7 +1953,97 @@
           "blockingReason": "文本/数据纯计算迁移候选；需抽离核心、确定有界协议并实际构建验收，尚未接入。"
         }
       ],
-      "reason": "文本/数据纯计算迁移候选；需抽离核心、确定有界协议并实际构建验收，尚未接入。"
+      "reason": "文本/数据纯计算迁移候选；需抽离核心、确定有界协议并实际构建验收，尚未接入。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.transform.trim",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.transform.lower",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.transform.upper",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.transform.empty_null",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.transform.fill_null",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.transform.rename",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.transform.text",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.transform.integer",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.transform.number",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.transform.bool",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.transform.select",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "csv-merge",
@@ -1926,7 +2202,41 @@
       "packageId": "com.zicode.devtools.table-merge",
       "packageVersion": "0.1.0",
       "candidateDirectory": "release/plugin-candidates/table-merge-0.1.0-candidate-01",
-      "verificationReceipt": "release/plugin-candidates/table-merge-0.1.0-candidate-01-verification.json"
+      "verificationReceipt": "release/plugin-candidates/table-merge-0.1.0-candidate-01-verification.json",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.merge.left",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.merge.inner",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.merge.append",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/compute/plugin.json",
+          "packageId": "com.zicode.devtools.compute",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.compute.merge.columns",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "checksum-manifest",
@@ -1947,7 +2257,25 @@
           "blockingReason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
         }
       ],
-      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
+      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/checksum-manifest/plugin.json",
+          "packageId": "com.zicode.devtools.checksum-manifest",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.checksum-manifest.review",
+          "sourceVersion": "1.0.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/checksum-manifest/plugin.json",
+          "packageId": "com.zicode.devtools.checksum-manifest",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.checksum-manifest.generate",
+          "sourceVersion": "1.0.0",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "disk-inspector",
@@ -2095,12 +2423,22 @@
           "blockingReason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
         }
       ],
-      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
+      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/cron/plugin.json",
+          "packageId": "com.zicode.devtools.cron",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.cron.preview",
+          "sourceVersion": "1.0.2",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "random",
       "title": "随机数据生成",
-      "sourceVersion": "1.0.1",
+      "sourceVersion": "1.0.2",
       "sourceStatus": "implemented",
       "migration": "await_host",
       "pluginStatus": "not_delivered",
@@ -2111,12 +2449,30 @@
           "scopeKind": "declared_standalone_scope",
           "scope": "操作系统安全随机字符串；独立种子模式生成可复现测试字符串（非安全）",
           "sourceStatus": "implemented",
-          "sourceVersion": "1.0.1",
+          "sourceVersion": "1.0.2",
           "pluginStatus": "not_delivered",
           "blockingReason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
         }
       ],
-      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
+      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/random/plugin.json",
+          "packageId": "com.zicode.devtools.random",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.random.secure",
+          "sourceVersion": "1.0.2",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/random/plugin.json",
+          "packageId": "com.zicode.devtools.random",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.random.seeded",
+          "sourceVersion": "1.0.2",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "sql-format",
@@ -2338,8 +2694,8 @@
     {
       "sourceToolId": "curl-import",
       "title": "cURL 导入",
-      "sourceVersion": "0.0.0",
-      "sourceStatus": "planned",
+      "sourceVersion": "0.1.0",
+      "sourceStatus": "in-progress",
       "migration": "standalone_incomplete",
       "pluginStatus": "not_delivered",
       "candidateCapabilities": [],
@@ -2347,9 +2703,9 @@
       "operationScopes": [
         {
           "scopeKind": "declared_standalone_scope",
-          "scope": "解析请求命令，不执行 shell，认证字段脱敏",
-          "sourceStatus": "planned",
-          "sourceVersion": "0.0.0",
+          "scope": "POSIX/bash 单条 cURL 命令本地解析；支持 URL、-X/-H/-d/--data-raw/--data-binary/-I 和静默选项，单/双引号与反斜杠续行；解析预览后新建 HTTP 请求草稿，不执行 shell、不读取 @文件、不自动发送。常见认证/Cookie/密钥头移除，URL查询和正文仅保留在内存草稿供检查。未知选项、重定向、压缩和 CMD/PowerShell 语法明确拒绝。命令128KiB/256参数、URL2048字节/头8KiB限制。",
+          "sourceStatus": "in-progress",
+          "sourceVersion": "0.1.0",
           "pluginStatus": "not_delivered",
           "blockingReason": "独立版整体尚未完成；已有开发子集不等于该功能的插件交付。"
         }
@@ -2396,7 +2752,33 @@
           "blockingReason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
         }
       ],
-      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
+      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/encoding/plugin.json",
+          "packageId": "com.zicode.devtools.encoding",
+          "packageVersion": "0.4.0",
+          "operationId": "devtools.encoding.inspect",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/encoding/plugin.json",
+          "packageId": "com.zicode.devtools.encoding",
+          "packageVersion": "0.4.0",
+          "operationId": "devtools.encoding.to_utf8",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/encoding/plugin.json",
+          "packageId": "com.zicode.devtools.encoding",
+          "packageVersion": "0.4.0",
+          "operationId": "devtools.encoding.convert",
+          "sourceVersion": "1.2.0",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "file-rename",
@@ -2577,7 +2959,7 @@
     {
       "sourceToolId": "image-metadata",
       "title": "图片元数据检查与清理",
-      "sourceVersion": "1.4.0",
+      "sourceVersion": "1.4.1",
       "sourceStatus": "implemented",
       "migration": "await_host",
       "pluginStatus": "not_delivered",
@@ -2586,19 +2968,37 @@
       "operationScopes": [
         {
           "scopeKind": "declared_standalone_scope",
-          "scope": "本机有界扫描 PNG/JPEG/WebP 常见 EXIF/GPS、ICC、XMP、文本与 IPTC 块，不显示敏感原值；应用 EXIF 方向后重新编码、预览并复检清理副本，明确另存且不覆盖；动画图片拒绝处理，不能保证识别所有私有元数据 另存先完整写入同目录暂存，再无覆盖发布，不暴露半成品；失败清理暂存并保留已有目标。 开发版图片流程接收目标可明确新建或选择已有实例，按稳定身份/修订核对并重新确认替换；核心回归与明暗1100×900受控交互通过，小窗口和物理验收仍待继续。 接力弹窗有界滚动正文，确认/取消位于滚动区外，预览按窗口高度缩小；760×520明暗受控交互通过。 编码输出增长前检查上限，失败无可保存半成品；不宣称编码器临时内存或全局进程内存受该限制。 元数据读取/解码/EXIF方向旋转、清理编码与实际预览解码共用图片预算；旋转副本在分配前预留，未收取结果保持额度；读取和重试清理失败保留旧图、摘要与有效输出，保存关联已载入来源。 编解码器内部scratch、缩略图/GPU及字体仍不计入，不代表全程序RSS上限。 元数据报告 schema2 增加来源工具独立版本、程序版本和不含机器名/用户名/路径的 SHA-256 运行环境指纹。",
+          "scope": "本机有界扫描 PNG/JPEG/WebP 常见 EXIF/GPS、ICC、XMP、文本与 IPTC 块，不显示敏感原值；应用 EXIF 方向后重新编码、预览并复检清理副本，明确另存且不覆盖；动画图片拒绝处理，不能保证识别所有私有元数据 另存先完整写入同目录暂存，再无覆盖发布，不暴露半成品；失败清理暂存并保留已有目标。 开发版图片流程接收目标可明确新建或选择已有实例，按稳定身份/修订核对并重新确认替换；核心回归与明暗1100×900受控交互通过，小窗口和物理验收仍待继续。 接力弹窗有界滚动正文，确认/取消位于滚动区外，预览按窗口高度缩小；760×520明暗受控交互通过。 编码输出增长前检查上限，失败无可保存半成品；不宣称编码器临时内存或全局进程内存受该限制。 元数据读取/解码/EXIF方向旋转、清理编码与实际预览解码共用图片预算；旋转副本在分配前预留，未收取结果保持额度；读取和重试清理失败保留旧图、摘要与有效输出，保存关联已载入来源。 编解码器内部scratch、缩略图/GPU及字体仍不计入，不代表全程序RSS上限。 元数据报告 schema2 增加来源工具独立版本、程序版本和不含机器名/用户名/路径的 SHA-256 运行环境指纹。 2026-10-29独立Studio插件0.1.0候选03已在当前Windows安装启用；41真实Worker向量、原生字节对照、大图片Host保存/下载及实际WebView检查/清理通过。仍不包含完整原生实例接力和报告工作流。 2026-10-30当前Windows的独立schema2 JSON报告支持明确确认后保存至项目或自选新位置，报告源授权撤销后不可读取；原生图片实例接力和备忘录接力仍待。",
           "sourceStatus": "implemented",
-          "sourceVersion": "1.4.0",
+          "sourceVersion": "1.4.1",
           "pluginStatus": "not_delivered",
           "blockingReason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
         }
       ],
-      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
+      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/image-metadata/plugin.json",
+          "packageId": "com.zicode.devtools.image.metadata",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.image.metadata.clean",
+          "sourceVersion": "1.4.1",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/image-metadata/plugin.json",
+          "packageId": "com.zicode.devtools.image.metadata",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.image.metadata.inspect",
+          "sourceVersion": "1.4.1",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "markdown",
       "title": "Markdown 预览",
-      "sourceVersion": "1.0.0",
+      "sourceVersion": "1.0.2",
       "sourceStatus": "implemented",
       "migration": "await_host",
       "pluginStatus": "not_delivered",
@@ -2607,14 +3007,24 @@
       "operationScopes": [
         {
           "scopeKind": "declared_standalone_scope",
-          "scope": "选择 ≤2 MiB 的本机 UTF-8 Markdown 或粘贴草稿，应用内按标题、段落、列表、代码、引用和表格结构阅读；原始 HTML 转义、图片不加载、只保留 http/https 与页内链接；生成带 CSP 的自包含 HTML 预览并另存新文件，拒绝覆盖",
+          "scope": "选择≤2MiB本机UTF-8 Markdown或粘贴、编辑草稿，按标题/段落/列表/代码/引用/表格阅读；原始HTML转义、图片不加载，生成带CSP的自包含HTML并显式另存新文件，拒绝覆盖。原生与WASI共用纯Rust核心；0.1.1候选02/source1.0.2通过42真实Worker对照、完整2MiB编辑、20万事件阅读、10486640字节HTML项目保存/校验下载及原生自选位置另存。2026-10-30当前Windows完整源范围已逐项接受，其他目标独立记录。",
           "sourceStatus": "implemented",
-          "sourceVersion": "1.0.0",
+          "sourceVersion": "1.0.2",
           "pluginStatus": "not_delivered",
           "blockingReason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
         }
       ],
-      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
+      "reason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/markdown/plugin.json",
+          "packageId": "com.zicode.devtools.markdown",
+          "packageVersion": "0.1.1",
+          "operationId": "devtools.markdown.render",
+          "sourceVersion": "1.0.2",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "unicode",
@@ -2740,7 +3150,7 @@
     {
       "sourceToolId": "time-zone",
       "title": "时区工作台",
-      "sourceVersion": "0.1.2",
+      "sourceVersion": "0.1.3",
       "sourceStatus": "implemented",
       "migration": "compute_candidate",
       "pluginStatus": "candidate",
@@ -2751,9 +3161,9 @@
       "operationScopes": [
         {
           "scopeKind": "declared_standalone_scope",
-          "scope": "已实现：按 IANA 时区把一个本地时间批量转换到最多8个目的时区；正确区分唯一、夏令时重复与不存在时间；重叠时间要求明确选择较早/较晚，缺失时间显示附近有效时刻；显示 UTC、偏移与缩写；不依赖固定偏移，不联网。",
+          "scope": "已实现：按 IANA 时区把一个本地时间批量转换到最多8个目的时区；正确区分唯一、夏令时重复与不存在时间；重叠时间要求明确选择较早/较晚，缺失时间显示附近有效时刻；显示 UTC、偏移与缩写；不依赖固定偏移，不联网。 原生与独立插件共用纯Rust核心，历史秒级偏移不截断。",
           "sourceStatus": "implemented",
-          "sourceVersion": "0.1.2",
+          "sourceVersion": "0.1.3",
           "pluginStatus": "not_delivered",
           "blockingReason": "需资源、服务、桌面或通用扩展Host接口；不得用路径直读、独立EXE或本地HTTP绕过。"
         },
@@ -2761,7 +3171,7 @@
           "operationId": "devtools.time-zone.convert",
           "title": "时区工作台",
           "scopeKind": "iana_local_time_to_multiple_zones",
-          "sourceVersion": "0.1.2",
+          "sourceVersion": "0.1.3",
           "pluginStatus": "candidate",
           "packageId": "com.zicode.devtools.time-zone",
           "packageVersion": "0.1.0",
@@ -2787,7 +3197,7 @@
           "operationId": "devtools.time-zone.workbench",
           "title": "时区工作台",
           "scopeKind": "iana_interactive_view",
-          "sourceVersion": "0.1.2",
+          "sourceVersion": "0.1.3",
           "pluginStatus": "candidate",
           "packageId": "com.zicode.devtools.time-zone",
           "packageVersion": "0.2.0",
@@ -2823,12 +3233,38 @@
       "verificationReceipt": "release/plugin-candidates/time-zone-0.2.0-candidate-03-verification.json",
       "candidateViewOperations": [
         "devtools.time-zone.workbench"
+      ],
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/timezone/plugin.json",
+          "packageId": "com.zicode.devtools.timezone",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.timezone.check",
+          "sourceVersion": "0.1.3",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/timezone/plugin.json",
+          "packageId": "com.zicode.devtools.timezone",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.timezone.convert",
+          "sourceVersion": "0.1.3",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/timezone/plugin.json",
+          "packageId": "com.zicode.devtools.timezone",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.timezone.workbench",
+          "sourceVersion": "0.1.3",
+          "executionSurface": "view"
+        }
       ]
     },
     {
       "sourceToolId": "regex-replace",
       "title": "正则替换",
-      "sourceVersion": "0.1.0",
+      "sourceVersion": "0.3.0",
       "sourceStatus": "in-progress",
       "migration": "standalone_incomplete",
       "pluginStatus": "not_delivered",
@@ -2837,14 +3273,32 @@
       "operationScopes": [
         {
           "scopeKind": "declared_standalone_scope",
-          "scope": "开发中：完整匹配预览后显式生成替换结果；支持 $1、${name}、$$ 捕获组引用；1000 条匹配、4096 字节模式、64 KiB 替换模板、输入和结果各 2 MiB 上限；不修改原输入。",
+          "scope": "开发中：完整匹配预览后显式生成替换结果；支持 $1、${name}、$$ 捕获组引用；1000 条匹配、4096 字节模式、64 KiB 替换模板、输入和结果各 2 MiB 上限；不修改原输入。 当前Windows Studio已接入全部匹配位置、所选匹配与捕获组全文复核、再显式替换；4096通配符近最小输入与2MiB全文捕获实测通过，原范围不变；独立版交互和一般复杂模式性能继续完善。",
           "sourceStatus": "in-progress",
-          "sourceVersion": "0.1.0",
+          "sourceVersion": "0.3.0",
           "pluginStatus": "not_delivered",
           "blockingReason": "独立版整体尚未完成；已有开发子集不等于该功能的插件交付。"
         }
       ],
-      "reason": "独立版整体尚未完成；已有开发子集不等于该功能的插件交付。"
+      "reason": "独立版整体尚未完成；已有开发子集不等于该功能的插件交付。",
+      "sourcePlugins": [
+        {
+          "manifest": "plugins/regex-replace/plugin.json",
+          "packageId": "com.zicode.devtools.regex-replace",
+          "packageVersion": "0.1.0",
+          "operationId": "devtools.regex.replace.resources",
+          "sourceVersion": "0.2.0",
+          "executionSurface": "wasi"
+        },
+        {
+          "manifest": "plugins/regex-review/plugin.json",
+          "packageId": "com.zicode.devtools.regex-replace",
+          "packageVersion": "0.2.0",
+          "operationId": "devtools.regex.replace.resources",
+          "sourceVersion": "0.3.0",
+          "executionSurface": "wasi"
+        }
+      ]
     },
     {
       "sourceToolId": "jwt-verify",

@@ -1,4 +1,6 @@
 //! Portable, UI-free image operations shared by the desktop app and future adapters.
+pub mod metadata;
+
 use anyhow::{Result, ensure};
 use image::{DynamicImage, ImageFormat, ImageReader, Limits, imageops::FilterType};
 use std::io::{Cursor, Seek, Write};

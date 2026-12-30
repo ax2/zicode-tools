@@ -1,0 +1,1417 @@
+{
+  "schemaVersion": 2,
+  "id": "com.zicode.devtools.compute",
+  "name": "ZiDevTools Compute",
+  "displayName": "ZiDevTools 字符与表格工具",
+  "description": "ASCII、符号、字符画、二维码、数据质量、列变换、CSV合并及表格筛选转换；共享原生Rust算法。",
+  "version": "0.2.0",
+  "publisher": "zicode",
+  "engines": {
+    "zicode": ">=0.5.3 <1.0.0",
+    "pluginApi": "^1.0.0"
+  },
+  "requiredProfiles": {
+    "tool.directory.v1": "=1.0.0-preview.1"
+  },
+  "activationEvents": [
+    "onCapability:devtools.compute.ascii.table",
+    "onCapability:devtools.compute.symbols.search",
+    "onCapability:devtools.compute.art.banner",
+    "onCapability:devtools.compute.art.image",
+    "onCapability:devtools.compute.qr.png",
+    "onCapability:devtools.compute.quality.json",
+    "onCapability:devtools.compute.quality.csv",
+    "onCapability:devtools.compute.quality.tsv",
+    "onCapability:devtools.compute.transform.trim",
+    "onCapability:devtools.compute.transform.lower",
+    "onCapability:devtools.compute.transform.upper",
+    "onCapability:devtools.compute.transform.empty_null",
+    "onCapability:devtools.compute.transform.fill_null",
+    "onCapability:devtools.compute.transform.rename",
+    "onCapability:devtools.compute.transform.text",
+    "onCapability:devtools.compute.transform.integer",
+    "onCapability:devtools.compute.transform.number",
+    "onCapability:devtools.compute.transform.bool",
+    "onCapability:devtools.compute.transform.select",
+    "onCapability:devtools.compute.merge.left",
+    "onCapability:devtools.compute.merge.inner",
+    "onCapability:devtools.compute.merge.append",
+    "onCapability:devtools.compute.merge.columns",
+    "onCapability:devtools.compute.table.json",
+    "onCapability:devtools.compute.table.csv",
+    "onCapability:devtools.compute.table.query"
+  ],
+  "runtime": {
+    "wasi": "runtime/tools.wasm"
+  },
+  "contributes": {
+    "activities": [],
+    "views": [],
+    "capabilities": [
+      {
+        "id": "devtools.compute.ascii.table",
+        "title": "ASCII 码表",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "text",
+          "aliases": [
+            "ascii-codes",
+            "ascii.table"
+          ],
+          "description": "输入十进制、0x 十六进制、单个字符或名称，留空列出全部。选项留空。"
+        }
+      },
+      {
+        "id": "devtools.compute.symbols.search",
+        "title": "特殊字符与表情",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "text",
+          "aliases": [
+            "symbol-library",
+            "symbols.search"
+          ],
+          "description": "输入查询词，留空列出全部；选项填全部、标点与排版、数学与单位、箭头与状态、表情或颜文字。"
+        }
+      },
+      {
+        "id": "devtools.compute.art.banner",
+        "title": "ASCII 标题字符画",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "text",
+          "aliases": [
+            "ascii-art",
+            "art.banner"
+          ],
+          "description": "输入最多40字符的标题；选项填单个填充字符或留空。结果含字符画和不支持字符计数。"
+        }
+      },
+      {
+        "id": "devtools.compute.art.image",
+        "title": "图片转 ASCII 字符画",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "text",
+          "aliases": [
+            "ascii-art",
+            "art.image"
+          ],
+          "description": "输入 PNG/JPEG/WebP 的纯 Base64，最多8192字节、65536像素；选项填8至120的输出宽度，默认80。"
+        }
+      },
+      {
+        "id": "devtools.compute.qr.png",
+        "title": "二维码 PNG",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "text",
+          "aliases": [
+            "qr",
+            "qr.png"
+          ],
+          "description": "输入最多2048 UTF-8字节，选项留空；返回包含PNG dataUrl的JSON，可复制保存或在浏览器查看。"
+        }
+      },
+      {
+        "id": "devtools.compute.quality.json",
+        "title": "JSON 数据质量检查",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-schema",
+            "quality.json"
+          ],
+          "description": "输入数据，选项留空；报告空值、空白、重复行和类型分布。"
+        }
+      },
+      {
+        "id": "devtools.compute.quality.csv",
+        "title": "CSV 数据质量检查",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-schema",
+            "quality.csv"
+          ],
+          "description": "输入数据，选项留空；报告空值、空白、重复行和类型分布。"
+        }
+      },
+      {
+        "id": "devtools.compute.quality.tsv",
+        "title": "TSV 数据质量检查",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-schema",
+            "quality.tsv"
+          ],
+          "description": "输入数据，选项留空；报告空值、空白、重复行和类型分布。"
+        }
+      },
+      {
+        "id": "devtools.compute.transform.trim",
+        "title": "列去首尾空白",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-transform",
+            "transform.trim"
+          ],
+          "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+        }
+      },
+      {
+        "id": "devtools.compute.transform.lower",
+        "title": "列转小写",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-transform",
+            "transform.lower"
+          ],
+          "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+        }
+      },
+      {
+        "id": "devtools.compute.transform.upper",
+        "title": "列转大写",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-transform",
+            "transform.upper"
+          ],
+          "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+        }
+      },
+      {
+        "id": "devtools.compute.transform.empty_null",
+        "title": "列空字符串转null",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-transform",
+            "transform.empty_null"
+          ],
+          "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+        }
+      },
+      {
+        "id": "devtools.compute.transform.fill_null",
+        "title": "列填充null",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-transform",
+            "transform.fill_null"
+          ],
+          "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+        }
+      },
+      {
+        "id": "devtools.compute.transform.rename",
+        "title": "修改列名",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-transform",
+            "transform.rename"
+          ],
+          "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+        }
+      },
+      {
+        "id": "devtools.compute.transform.text",
+        "title": "列转文本",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-transform",
+            "transform.text"
+          ],
+          "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+        }
+      },
+      {
+        "id": "devtools.compute.transform.integer",
+        "title": "列转整数",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-transform",
+            "transform.integer"
+          ],
+          "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+        }
+      },
+      {
+        "id": "devtools.compute.transform.number",
+        "title": "列转数字",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-transform",
+            "transform.number"
+          ],
+          "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+        }
+      },
+      {
+        "id": "devtools.compute.transform.bool",
+        "title": "列转布尔值",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-transform",
+            "transform.bool"
+          ],
+          "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+        }
+      },
+      {
+        "id": "devtools.compute.transform.select",
+        "title": "选择保留列",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data-transform",
+            "transform.select"
+          ],
+          "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+        }
+      },
+      {
+        "id": "devtools.compute.merge.left",
+        "title": "CSV 左连接",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "csv-merge",
+            "merge.left"
+          ],
+          "description": "输入左表；选项为JSON，例如 {\"format\":\"csv\",\"right\":\"id,team\\n1,A\",\"left_key\":\"id\",\"right_key\":\"id\"}。支持csv、tsv、json；返回报告、结果表与可复制CSV。"
+        }
+      },
+      {
+        "id": "devtools.compute.merge.inner",
+        "title": "CSV 内连接",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "csv-merge",
+            "merge.inner"
+          ],
+          "description": "输入左表；选项为JSON，例如 {\"format\":\"csv\",\"right\":\"id,team\\n1,A\",\"left_key\":\"id\",\"right_key\":\"id\"}。支持csv、tsv、json；返回报告、结果表与可复制CSV。"
+        }
+      },
+      {
+        "id": "devtools.compute.merge.append",
+        "title": "CSV 按同名列追加",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "csv-merge",
+            "merge.append"
+          ],
+          "description": "输入左表；选项为JSON，例如 {\"format\":\"csv\",\"right\":\"id,team\\n1,A\",\"left_key\":\"id\",\"right_key\":\"id\"}。支持csv、tsv、json；返回报告、结果表与可复制CSV。"
+        }
+      },
+      {
+        "id": "devtools.compute.merge.columns",
+        "title": "CSV 按行号拼列",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "csv-merge",
+            "merge.columns"
+          ],
+          "description": "输入左表；选项为JSON，例如 {\"format\":\"csv\",\"right\":\"id,team\\n1,A\",\"left_key\":\"id\",\"right_key\":\"id\"}。支持csv、tsv、json；返回报告、结果表与可复制CSV。"
+        }
+      },
+      {
+        "id": "devtools.compute.table.json",
+        "title": "表格转 JSON",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data",
+            "table.json"
+          ],
+          "description": "输入CSV/TSV/JSON；选项JSON例如 {\"format\":\"csv\"}。可增加query关键词、sort列名、descending布尔值，返回可复制JSON与行数报告。"
+        }
+      },
+      {
+        "id": "devtools.compute.table.csv",
+        "title": "表格转 CSV",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data",
+            "table.csv"
+          ],
+          "description": "输入CSV/TSV/JSON；选项JSON例如 {\"format\":\"json\"}。可增加query关键词、sort列名、descending布尔值，返回带正确引号转义的CSV与行数报告。"
+        }
+      },
+      {
+        "id": "devtools.compute.table.query",
+        "title": "表格筛选与排序",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "data",
+            "table.query"
+          ],
+          "description": "输入表格；选项JSON例如 {\"format\":\"csv\",\"query\":\"Alice\",\"sort\":\"age\",\"descending\":false,\"output\":\"json\"}。output支持csv/tsv/json；CSV字段保持文本，JSON数值按数值排序。不读取文件。"
+        }
+      }
+    ],
+    "commands": [],
+    "piTools": [
+      {
+        "name": "devtools_compute_ascii_table",
+        "title": "ASCII 码表",
+        "description": "输入十进制、0x 十六进制、单个字符或名称，留空列出全部。选项留空。",
+        "capability": "devtools.compute.ascii.table",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_symbols_search",
+        "title": "特殊字符与表情",
+        "description": "输入查询词，留空列出全部；选项填全部、标点与排版、数学与单位、箭头与状态、表情或颜文字。",
+        "capability": "devtools.compute.symbols.search",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_art_banner",
+        "title": "ASCII 标题字符画",
+        "description": "输入最多40字符的标题；选项填单个填充字符或留空。结果含字符画和不支持字符计数。",
+        "capability": "devtools.compute.art.banner",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_art_image",
+        "title": "图片转 ASCII 字符画",
+        "description": "输入 PNG/JPEG/WebP 的纯 Base64，最多8192字节、65536像素；选项填8至120的输出宽度，默认80。",
+        "capability": "devtools.compute.art.image",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_qr_png",
+        "title": "二维码 PNG",
+        "description": "输入最多2048 UTF-8字节，选项留空；返回包含PNG dataUrl的JSON，可复制保存或在浏览器查看。",
+        "capability": "devtools.compute.qr.png",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_quality_json",
+        "title": "JSON 数据质量检查",
+        "description": "输入数据，选项留空；报告空值、空白、重复行和类型分布。",
+        "capability": "devtools.compute.quality.json",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_quality_csv",
+        "title": "CSV 数据质量检查",
+        "description": "输入数据，选项留空；报告空值、空白、重复行和类型分布。",
+        "capability": "devtools.compute.quality.csv",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_quality_tsv",
+        "title": "TSV 数据质量检查",
+        "description": "输入数据，选项留空；报告空值、空白、重复行和类型分布。",
+        "capability": "devtools.compute.quality.tsv",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_transform_trim",
+        "title": "列去首尾空白",
+        "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。",
+        "capability": "devtools.compute.transform.trim",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_transform_lower",
+        "title": "列转小写",
+        "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。",
+        "capability": "devtools.compute.transform.lower",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_transform_upper",
+        "title": "列转大写",
+        "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。",
+        "capability": "devtools.compute.transform.upper",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_transform_empty_null",
+        "title": "列空字符串转null",
+        "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。",
+        "capability": "devtools.compute.transform.empty_null",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_transform_fill_null",
+        "title": "列填充null",
+        "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。",
+        "capability": "devtools.compute.transform.fill_null",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_transform_rename",
+        "title": "修改列名",
+        "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。",
+        "capability": "devtools.compute.transform.rename",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_transform_text",
+        "title": "列转文本",
+        "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。",
+        "capability": "devtools.compute.transform.text",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_transform_integer",
+        "title": "列转整数",
+        "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。",
+        "capability": "devtools.compute.transform.integer",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_transform_number",
+        "title": "列转数字",
+        "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。",
+        "capability": "devtools.compute.transform.number",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_transform_bool",
+        "title": "列转布尔值",
+        "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。",
+        "capability": "devtools.compute.transform.bool",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_transform_select",
+        "title": "选择保留列",
+        "description": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。",
+        "capability": "devtools.compute.transform.select",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_merge_left",
+        "title": "CSV 左连接",
+        "description": "输入左表；选项为JSON，例如 {\"format\":\"csv\",\"right\":\"id,team\\n1,A\",\"left_key\":\"id\",\"right_key\":\"id\"}。支持csv、tsv、json；返回报告、结果表与可复制CSV。",
+        "capability": "devtools.compute.merge.left",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_merge_inner",
+        "title": "CSV 内连接",
+        "description": "输入左表；选项为JSON，例如 {\"format\":\"csv\",\"right\":\"id,team\\n1,A\",\"left_key\":\"id\",\"right_key\":\"id\"}。支持csv、tsv、json；返回报告、结果表与可复制CSV。",
+        "capability": "devtools.compute.merge.inner",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_merge_append",
+        "title": "CSV 按同名列追加",
+        "description": "输入左表；选项为JSON，例如 {\"format\":\"csv\",\"right\":\"id,team\\n1,A\",\"left_key\":\"id\",\"right_key\":\"id\"}。支持csv、tsv、json；返回报告、结果表与可复制CSV。",
+        "capability": "devtools.compute.merge.append",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_merge_columns",
+        "title": "CSV 按行号拼列",
+        "description": "输入左表；选项为JSON，例如 {\"format\":\"csv\",\"right\":\"id,team\\n1,A\",\"left_key\":\"id\",\"right_key\":\"id\"}。支持csv、tsv、json；返回报告、结果表与可复制CSV。",
+        "capability": "devtools.compute.merge.columns",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_table_json",
+        "title": "表格转 JSON",
+        "description": "输入CSV/TSV/JSON；选项JSON例如 {\"format\":\"csv\"}。可增加query关键词、sort列名、descending布尔值，返回可复制JSON与行数报告。",
+        "capability": "devtools.compute.table.json",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_table_csv",
+        "title": "表格转 CSV",
+        "description": "输入CSV/TSV/JSON；选项JSON例如 {\"format\":\"json\"}。可增加query关键词、sort列名、descending布尔值，返回带正确引号转义的CSV与行数报告。",
+        "capability": "devtools.compute.table.csv",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "devtools_compute_table_query",
+        "title": "表格筛选与排序",
+        "description": "输入表格；选项JSON例如 {\"format\":\"csv\",\"query\":\"Alice\",\"sort\":\"age\",\"descending\":false,\"output\":\"json\"}。output支持csv/tsv/json；CSV字段保持文本，JSON数值按数值排序。不读取文件。",
+        "capability": "devtools.compute.table.query",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "options": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "permissions": {
+    "required": [],
+    "optional": [
+      {
+        "name": "pi.tools.register",
+        "reason": "允许AI调用用户显式输入的本地字符和表格计算。"
+      }
+    ]
+  }
+}

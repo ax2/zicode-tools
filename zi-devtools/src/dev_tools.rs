@@ -13,7 +13,7 @@ use reqwest::{
 };
 use serde::{Deserialize, Serialize};
 
-pub const HTTP_METHODS: [&str; 5] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
+pub const HTTP_METHODS: [&str; 7] = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
 
 #[derive(Default)]
 pub struct DiffState {
@@ -27,6 +27,7 @@ pub struct DiffState {
 pub enum HttpPane {
     #[default]
     Request,
+    CurlImport,
     Sites,
     History,
 }
@@ -91,6 +92,7 @@ pub struct HttpWorkbenchState {
     pub selected: usize,
     pub next_id: u64,
     pub pane: HttpPane,
+    pub curl_import: crate::curl_import::ImportState,
     pub site_name: String,
     pub site_url: String,
     pub selected_site: Option<usize>,
@@ -113,6 +115,7 @@ impl HttpWorkbenchState {
             selected: 0,
             next_id: 2,
             pane: HttpPane::Request,
+            curl_import: Default::default(),
             site_name: String::new(),
             site_url: String::new(),
             selected_site: None,
@@ -133,6 +136,21 @@ impl HttpWorkbenchState {
         self.next_id += 1;
         self.selected = self.tabs.len() - 1;
         self.pane = HttpPane::Request;
+        true
+    }
+
+    pub fn import_request(&mut self, spec: HttpRequestSpec) -> bool {
+        if !self.add_tab() {
+            return false;
+        }
+        let tab = &mut self.tabs[self.selected];
+        tab.name = format!("cURL 请求 {}", tab.id);
+        tab.method = spec.method;
+        tab.url = spec.url;
+        tab.headers = spec.headers;
+        tab.body = spec.body;
+        self.selected_site = None;
+        self.message = "已创建请求草稿；请检查 URL、正文与认证，点击发送才会发出请求".into();
         true
     }
 
@@ -459,6 +477,28 @@ mod tests {
         let completed = state.task_snapshots();
         assert_eq!(completed[0].phase, crate::tasks::Phase::Done);
         assert_eq!(completed[0].summary, "HTTP 200 · 12 ms");
+    }
+
+    #[test]
+    fn curl_import_keeps_existing_tabs_and_does_not_send_or_save() {
+        let mut state = HttpWorkbenchState::load(PathBuf::new());
+        state.tabs[0].body = "existing draft".into();
+        state.tabs[0].busy = true;
+        let spec = crate::curl_import::parse("curl -XOPTIONS https://example.invalid")
+            .unwrap()
+            .request;
+        assert!(state.import_request(spec.clone()));
+        assert_eq!(state.tabs[0].body, "existing draft");
+        assert!(state.tabs[0].busy);
+        assert_eq!(state.tabs[1].method, "OPTIONS");
+        assert!(!state.tabs[1].busy);
+        assert!(state.tabs[1].response.is_none());
+        assert!(state.saved.history.is_empty());
+        while state.tabs.len() < 12 {
+            assert!(state.add_tab());
+        }
+        assert!(!state.import_request(spec));
+        assert_eq!(state.tabs.len(), 12);
     }
 
     #[test]

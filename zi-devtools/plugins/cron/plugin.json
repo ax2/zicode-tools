@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 2,
+  "id": "com.zicode.devtools.cron",
+  "name": "ZiDevTools Cron Preview",
+  "displayName": "ZiDevTools Cron 预览",
+  "description": "预览五字段Cron之后最多10个运行时间；支持数字、列表、范围和步长。明确填写RFC3339参考时间，保留其固定UTC偏移，扫描沿用原生最多1830天；只计算预览。",
+  "version": "0.1.0",
+  "publisher": "zicode",
+  "license": "MIT",
+  "engines": {
+    "zicode": ">=0.5.3 <1.0.0",
+    "pluginApi": "^1.0.0"
+  },
+  "requiredProfiles": {
+    "tool.directory.v1": "=1.0.0-preview.1",
+    "output.schema.v1": "=1.0.0-rc.1"
+  },
+  "activationEvents": [
+    "onCapability:devtools.cron.preview"
+  ],
+  "runtime": {
+    "wasi": "runtime/tools.wasm"
+  },
+  "contributes": {
+    "activities": [],
+    "views": [],
+    "capabilities": [
+      {
+        "id": "devtools.cron.preview",
+        "title": "Cron 运行时间预览",
+        "description": "预览五字段Cron之后最多10个运行时间；支持数字、列表、范围和步长。明确填写RFC3339参考时间，保留其固定UTC偏移，扫描沿用原生最多1830天；只计算预览。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "expression": {
+              "type": "string",
+              "title": "Cron 表达式（分 时 日 月 周）",
+              "maxLength": 1024
+            },
+            "reference": {
+              "type": "string",
+              "title": "参考时间（含时区，例如 2026-10-26T09:00:00+08:00）",
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "expression",
+            "reference"
+          ],
+          "additionalProperties": false
+        },
+        "maxResultBytes": 49152,
+        "directory": {
+          "categoryId": "data",
+          "aliases": [
+            "cron",
+            "Cron表达式",
+            "运行时间",
+            "表达式预览"
+          ],
+          "description": "预览五字段Cron之后最多10个运行时间；支持数字、列表、范围和步长。明确填写RFC3339参考时间，保留其固定UTC偏移，扫描沿用原生最多1830天；只计算预览。"
+        }
+      }
+    ],
+    "commands": [],
+    "piTools": [
+      {
+        "name": "devtools_cron_preview",
+        "title": "Cron 运行时间预览",
+        "description": "预览五字段Cron之后最多10个运行时间；支持数字、列表、范围和步长。明确填写RFC3339参考时间，保留其固定UTC偏移，扫描沿用原生最多1830天；只计算预览。",
+        "capability": "devtools.cron.preview",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "expression": {
+              "type": "string",
+              "title": "Cron 表达式（分 时 日 月 周）",
+              "maxLength": 1024
+            },
+            "reference": {
+              "type": "string",
+              "title": "参考时间（含时区，例如 2026-10-26T09:00:00+08:00）",
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "expression",
+            "reference"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "permissions": {
+    "required": [],
+    "optional": [
+      {
+        "name": "pi.tools.register",
+        "reason": "允许将明确输入的Cron时间计算注册给本机AI工具目录。"
+      }
+    ]
+  }
+}

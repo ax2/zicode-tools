@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "positive": {
+    "input": {},
+    "repetitions": 32,
+    "assertions": [
+      "canonical lowercase hyphenated UUID",
+      "version=4",
+      "RFC variant",
+      "no repeats in this sample only"
+    ],
+    "nativeGeneratedSamples": [
+      "7a472a72-a952-4361-867f-541c717c534e",
+      "1873a1e2-4a25-4966-8e48-deecd809723f",
+      "9049c99b-500e-4c39-8dc2-0b4caa3af49e",
+      "b18ccf19-b669-4c11-b7eb-24ae7067069f",
+      "8388affe-8234-4c5f-b84a-462d39ede9c1",
+      "db166dd8-d081-4065-adce-3c26b6cd89ff",
+      "61dd3a6f-5a9f-472b-a7b6-fad1222c1104",
+      "4623e93b-f7f6-4722-a6dc-143eb70df91f",
+      "0f34abbc-dea6-4bce-a378-06fe47283d33",
+      "bfb8814f-bf04-4ebe-a23e-a2c3a86381e1",
+      "c2abd306-23aa-4d35-a22f-7b60341ad827",
+      "fb650752-8c87-499a-a47d-6db3d63b62c4",
+      "fb68d32b-3e47-469f-92ba-7d3ad0db172b",
+      "ec66f5a5-8953-4e7a-80b2-4fddb3c28504",
+      "120690cd-20d8-40b2-9da0-f97a58a3a59f",
+      "a3648874-c50d-478d-93d3-d014f29c6172",
+      "22310932-fefc-49de-b313-595ce7f66ac8",
+      "80f4fd35-1a4a-49f7-b2a1-e58623ba48af",
+      "c04d2a92-14bf-44ef-87d4-6d1cab618388",
+      "1439f953-4f0d-4926-bd6b-b5582953f3fa",
+      "03b155a3-d04b-42ab-8430-296af18d21eb",
+      "b3a03c21-7955-45f8-965d-fb83021c9549",
+      "53fd5303-ee48-476d-b9e5-5ae265f76d8d",
+      "50345c75-5916-4cb1-87c3-17b509524f5e",
+      "3a407061-9ebb-4c46-9272-77f43e8c2d8f",
+      "d32494fd-cabd-4a05-9d14-45b0ca801f39",
+      "3a5ba3e0-36fe-44c0-b866-840383555804",
+      "abe1bf71-b0f2-4734-ac67-9e1c78829f6e",
+      "aa193024-1262-43c3-ae25-dc31dff02c05",
+      "43f51a92-d44a-4e0b-b876-17303ad990e9",
+      "e161625d-557d-4f61-a195-61fcf8bc10f4",
+      "cb98f0c9-256b-4304-9cde-05fd88786c11"
+    ],
+    "comparison": "Random native/WASI outputs are not expected to be byte-identical. Fixed formatting parity is separately checked using a conformance example never packaged."
+  },
+  "negative": [
+    {
+      "id": "caller-seed",
+      "input": {
+        "seed": 42
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "UUID生成无需输入，不接受种子或其他参数"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "caller-count",
+      "input": {
+        "count": 1
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "UUID生成无需输入，不接受种子或其他参数"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "caller-entropy",
+      "input": {
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "UUID生成无需输入，不接受种子或其他参数"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "unknown-property",
+      "input": {
+        "path": "not-read"
+      },
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "UUID生成无需输入，不接受种子或其他参数"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "array-input",
+      "input": [],
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "null-input",
+      "input": null,
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    },
+    {
+      "id": "string-input",
+      "input": "not-read",
+      "nativeExpected": {
+        "contractVersion": "1.0.0-rc.1",
+        "data": null,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "输入结构无效"
+        },
+        "ok": false
+      },
+      "hostRejects": true
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 //! Shared IANA conversion for ZiDevTools and the Studio Worker.
-use chrono::{DateTime, LocalResult, NaiveDateTime, TimeZone, Utc};
+use chrono::{DateTime, LocalResult, NaiveDateTime, Offset, TimeZone, Utc};
 pub use chrono_tz::{IANA_TZDB_VERSION, Tz};
 
 pub fn parse_local_time(value: &str) -> Result<NaiveDateTime, String> {
@@ -97,7 +97,13 @@ pub fn resolve_local_status(zone: Tz, local: NaiveDateTime) -> LocalTimeStatus {
 }
 
 pub fn format_source_offset(zone: Tz, utc: DateTime<Utc>) -> String {
-    utc.with_timezone(&zone).format("%:z").to_string()
+    let value = utc.with_timezone(&zone);
+    let pattern = if value.offset().fix().local_minus_utc() % 60 == 0 {
+        "%:z"
+    } else {
+        "%::z"
+    };
+    value.format(pattern).to_string()
 }
 
 pub fn convert_local(
@@ -127,7 +133,7 @@ pub fn convert_local(
                 .map(|value| value.format("%Y-%m-%d %H:%M").to_string())
                 .unwrap_or_else(|| "无".into());
             return Err(format!(
-                "该本地时间因夏令时切换而不存在；附近有效时间：之前 {previous}，之后 {next}"
+                "该本地时间因时区切换而不存在；附近有效时间：之前 {previous}，之后 {next}"
             ));
         }
     };
@@ -138,7 +144,7 @@ pub fn convert_local(
             ConversionRow {
                 zone: *zone,
                 local: value.format("%Y-%m-%d %H:%M:%S").to_string(),
-                offset: value.format("%:z").to_string(),
+                offset: format_source_offset(*zone, utc),
                 abbreviation: value.format("%Z").to_string(),
             }
         })
@@ -149,4 +155,129 @@ pub fn convert_local(
         source_local: local.format("%Y-%m-%d %H:%M:%S").to_string(),
         rows,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::NaiveDate;
+
+    fn local(year: i32, month: u32, day: u32, hour: u32, minute: u32) -> NaiveDateTime {
+        NaiveDate::from_ymd_opt(year, month, day)
+            .unwrap()
+            .and_hms_opt(hour, minute, 0)
+            .unwrap()
+    }
+
+    #[test]
+    fn converts_one_source_time_to_multiple_zones_with_date_rollover() {
+        let result = convert_local(
+            local(2026, 1, 1, 9, 0),
+            chrono_tz::Asia::Shanghai,
+            &[chrono_tz::America::Los_Angeles, chrono_tz::Europe::London],
+            None,
+        )
+        .unwrap();
+        assert_eq!(result.utc.to_rfc3339(), "2026-01-01T01:00:00+00:00");
+        assert_eq!(result.rows[0].local, "2025-12-31 17:00:00");
+        assert_eq!(result.rows[0].offset, "-08:00");
+        assert_eq!(result.rows[1].local, "2026-01-01 01:00:00");
+        assert_eq!(result.rows[1].offset, "+00:00");
+    }
+
+    #[test]
+    fn repeated_dst_time_requires_an_explicit_earlier_or_later_choice() {
+        let time = local(2026, 11, 1, 1, 30);
+        let zone = chrono_tz::America::New_York;
+        let LocalTimeStatus::Ambiguous { earlier, later } = resolve_local_status(zone, time) else {
+            panic!("expected a repeated local time")
+        };
+        assert_eq!(earlier.to_rfc3339(), "2026-11-01T05:30:00+00:00");
+        assert_eq!(later.to_rfc3339(), "2026-11-01T06:30:00+00:00");
+        assert_eq!(format_source_offset(zone, earlier), "-04:00");
+        assert_eq!(format_source_offset(zone, later), "-05:00");
+        assert!(convert_local(time, zone, &[chrono_tz::UTC], None).is_err());
+        assert_eq!(
+            convert_local(time, zone, &[chrono_tz::UTC], Some(AmbiguousChoice::Later))
+                .unwrap()
+                .utc,
+            later
+        );
+    }
+
+    #[test]
+    fn skipped_dst_time_reports_nearest_valid_wall_times() {
+        let time = local(2026, 3, 8, 2, 30);
+        let LocalTimeStatus::Nonexistent {
+            previous_valid,
+            next_valid,
+        } = resolve_local_status(chrono_tz::America::New_York, time)
+        else {
+            panic!("expected a skipped local time")
+        };
+        assert_eq!(previous_valid, Some(local(2026, 3, 8, 1, 59)));
+        assert_eq!(next_valid, Some(local(2026, 3, 8, 3, 0)));
+        assert!(
+            convert_local(time, chrono_tz::America::New_York, &[chrono_tz::UTC], None)
+                .unwrap_err()
+                .contains("不存在")
+        );
+    }
+
+    #[test]
+    fn skipped_calendar_day_finds_both_nearest_valid_minutes() {
+        let time = local(2011, 12, 30, 12, 0);
+        let LocalTimeStatus::Nonexistent {
+            previous_valid,
+            next_valid,
+        } = resolve_local_status(chrono_tz::Pacific::Apia, time)
+        else {
+            panic!("expected the skipped calendar day to be nonexistent")
+        };
+        assert_eq!(previous_valid, Some(local(2011, 12, 29, 23, 59)));
+        assert_eq!(next_valid, Some(local(2011, 12, 31, 0, 0)));
+    }
+
+    #[test]
+    fn historical_second_offsets_remain_exact() {
+        let result = convert_local(
+            local(1900, 1, 1, 0, 0),
+            chrono_tz::UTC,
+            &[chrono_tz::Europe::Paris],
+            None,
+        )
+        .unwrap();
+        assert_eq!(result.rows[0].offset, "+00:09:21");
+        assert_eq!(
+            format_source_offset(chrono_tz::Europe::Paris, result.utc),
+            "+00:09:21"
+        );
+    }
+
+    #[test]
+    fn half_hour_fold_choices_keep_actual_instants() {
+        let time = local(2026, 4, 5, 1, 45);
+        let earlier = convert_local(
+            time,
+            chrono_tz::Australia::Lord_Howe,
+            &[chrono_tz::UTC],
+            Some(AmbiguousChoice::Earlier),
+        )
+        .unwrap();
+        let later = convert_local(
+            time,
+            chrono_tz::Australia::Lord_Howe,
+            &[chrono_tz::UTC],
+            Some(AmbiguousChoice::Later),
+        )
+        .unwrap();
+        assert_eq!((later.utc - earlier.utc).num_seconds(), 1800);
+    }
+
+    #[test]
+    fn rejects_empty_or_excessive_destination_sets() {
+        assert!(convert_local(local(2026, 1, 1, 0, 0), chrono_tz::UTC, &[], None).is_err());
+        let zones = vec![chrono_tz::UTC; MAX_TARGET_ZONES + 1];
+        assert!(convert_local(local(2026, 1, 1, 0, 0), chrono_tz::UTC, &zones, None).is_err());
+    }
 }

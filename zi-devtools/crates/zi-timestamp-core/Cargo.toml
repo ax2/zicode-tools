@@ -1,0 +1,11 @@
+[package]
+name="zi-timestamp-core"
+version="0.1.0"
+edition="2024"
+license="MIT"
+rust-version="1.88"
+[dependencies]
+anyhow="1.0"
+chrono={version="0.4",default-features=false,features=["std"]}
+[dev-dependencies]
+chrono-tz={version="=0.10.4",default-features=false,features=["std"]}

@@ -358,10 +358,13 @@ fn paint_arrow(painter: &egui::Painter, start: Pos2, end: Pos2) {
         (end, to_pos(right_head)),
     ];
     for (from, to) in segments {
-        painter.line_segment([from, to], Stroke::new(7.0, Color32::WHITE));
+        painter.line_segment([from, to], Stroke::new(7.0_f32, Color32::WHITE));
     }
     for (from, to) in segments {
-        painter.line_segment([from, to], Stroke::new(3.5, Color32::from_rgb(238, 48, 66)));
+        painter.line_segment(
+            [from, to],
+            Stroke::new(3.5_f32, Color32::from_rgb(238, 48, 66)),
+        );
     }
 }
 
@@ -1934,7 +1937,7 @@ impl State {
                                 painter.rect_stroke(
                                     draft_rect,
                                     0.0,
-                                    Stroke::new(2.0, Color32::from_rgb(40, 90, 220)),
+                                    Stroke::new(2.0_f32, Color32::from_rgb(40, 90, 220)),
                                     egui::StrokeKind::Inside,
                                 );
                             }
@@ -1958,7 +1961,7 @@ impl State {
                                 painter.rect_stroke(
                                     draft_rect,
                                     0.0,
-                                    Stroke::new(2.0, Color32::from_rgb(90, 90, 130)),
+                                    Stroke::new(2.0_f32, Color32::from_rgb(90, 90, 130)),
                                     egui::StrokeKind::Inside,
                                 );
                             }
@@ -1982,7 +1985,7 @@ impl State {
                                 painter.rect_stroke(
                                     draft_rect,
                                     0.0,
-                                    Stroke::new(2.0, Color32::from_rgb(150, 48, 74)),
+                                    Stroke::new(2.0_f32, Color32::from_rgb(150, 48, 74)),
                                     egui::StrokeKind::Inside,
                                 );
                             }

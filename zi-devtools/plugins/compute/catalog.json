@@ -1,0 +1,189 @@
+{
+  "contract": "zicode.devtools-plugin/1.0.0-rc.1",
+  "packageId": "com.zicode.devtools.compute",
+  "packageVersion": "0.2.0",
+  "tools": [
+    {
+      "sourceToolId": "ascii-codes",
+      "sourceVersion": "1.0.1",
+      "capabilityId": "devtools.compute.ascii.table",
+      "title": "ASCII 码表",
+      "scope": "输入十进制、0x 十六进制、单个字符或名称，留空列出全部。选项留空。"
+    },
+    {
+      "sourceToolId": "symbol-library",
+      "sourceVersion": "1.0.1",
+      "capabilityId": "devtools.compute.symbols.search",
+      "title": "特殊字符与表情",
+      "scope": "输入查询词，留空列出全部；选项填全部、标点与排版、数学与单位、箭头与状态、表情或颜文字。"
+    },
+    {
+      "sourceToolId": "ascii-art",
+      "sourceVersion": "1.0.1",
+      "capabilityId": "devtools.compute.art.banner",
+      "title": "ASCII 标题字符画",
+      "scope": "输入最多40字符的标题；选项填单个填充字符或留空。结果含字符画和不支持字符计数。"
+    },
+    {
+      "sourceToolId": "ascii-art",
+      "sourceVersion": "1.0.1",
+      "capabilityId": "devtools.compute.art.image",
+      "title": "图片转 ASCII 字符画",
+      "scope": "输入 PNG/JPEG/WebP 的纯 Base64，最多8192字节、65536像素；选项填8至120的输出宽度，默认80。"
+    },
+    {
+      "sourceToolId": "qr",
+      "sourceVersion": "1.0.2",
+      "capabilityId": "devtools.compute.qr.png",
+      "title": "二维码 PNG",
+      "scope": "输入最多2048 UTF-8字节，选项留空；返回包含PNG dataUrl的JSON，可复制保存或在浏览器查看。"
+    },
+    {
+      "sourceToolId": "data-schema",
+      "sourceVersion": "1.0.2",
+      "capabilityId": "devtools.compute.quality.json",
+      "title": "JSON 数据质量检查",
+      "scope": "输入数据，选项留空；报告空值、空白、重复行和类型分布。"
+    },
+    {
+      "sourceToolId": "data-schema",
+      "sourceVersion": "1.0.2",
+      "capabilityId": "devtools.compute.quality.csv",
+      "title": "CSV 数据质量检查",
+      "scope": "输入数据，选项留空；报告空值、空白、重复行和类型分布。"
+    },
+    {
+      "sourceToolId": "data-schema",
+      "sourceVersion": "1.0.2",
+      "capabilityId": "devtools.compute.quality.tsv",
+      "title": "TSV 数据质量检查",
+      "scope": "输入数据，选项留空；报告空值、空白、重复行和类型分布。"
+    },
+    {
+      "sourceToolId": "data-transform",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.transform.trim",
+      "title": "列去首尾空白",
+      "scope": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+    },
+    {
+      "sourceToolId": "data-transform",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.transform.lower",
+      "title": "列转小写",
+      "scope": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+    },
+    {
+      "sourceToolId": "data-transform",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.transform.upper",
+      "title": "列转大写",
+      "scope": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+    },
+    {
+      "sourceToolId": "data-transform",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.transform.empty_null",
+      "title": "列空字符串转null",
+      "scope": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+    },
+    {
+      "sourceToolId": "data-transform",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.transform.fill_null",
+      "title": "列填充null",
+      "scope": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+    },
+    {
+      "sourceToolId": "data-transform",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.transform.rename",
+      "title": "修改列名",
+      "scope": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+    },
+    {
+      "sourceToolId": "data-transform",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.transform.text",
+      "title": "列转文本",
+      "scope": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+    },
+    {
+      "sourceToolId": "data-transform",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.transform.integer",
+      "title": "列转整数",
+      "scope": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+    },
+    {
+      "sourceToolId": "data-transform",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.transform.number",
+      "title": "列转数字",
+      "scope": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+    },
+    {
+      "sourceToolId": "data-transform",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.transform.bool",
+      "title": "列转布尔值",
+      "scope": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+    },
+    {
+      "sourceToolId": "data-transform",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.transform.select",
+      "title": "选择保留列",
+      "scope": "输入CSV/TSV/JSON表格；选项为JSON，例如 {\"format\":\"csv\",\"column\":\"name\",\"value\":\"新值\"}。选择保留列时填写keep列名数组。返回预览和可复制CSV，原输入不修改。"
+    },
+    {
+      "sourceToolId": "csv-merge",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.merge.left",
+      "title": "CSV 左连接",
+      "scope": "输入左表；选项为JSON，例如 {\"format\":\"csv\",\"right\":\"id,team\\n1,A\",\"left_key\":\"id\",\"right_key\":\"id\"}。支持csv、tsv、json；返回报告、结果表与可复制CSV。"
+    },
+    {
+      "sourceToolId": "csv-merge",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.merge.inner",
+      "title": "CSV 内连接",
+      "scope": "输入左表；选项为JSON，例如 {\"format\":\"csv\",\"right\":\"id,team\\n1,A\",\"left_key\":\"id\",\"right_key\":\"id\"}。支持csv、tsv、json；返回报告、结果表与可复制CSV。"
+    },
+    {
+      "sourceToolId": "csv-merge",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.merge.append",
+      "title": "CSV 按同名列追加",
+      "scope": "输入左表；选项为JSON，例如 {\"format\":\"csv\",\"right\":\"id,team\\n1,A\",\"left_key\":\"id\",\"right_key\":\"id\"}。支持csv、tsv、json；返回报告、结果表与可复制CSV。"
+    },
+    {
+      "sourceToolId": "csv-merge",
+      "sourceVersion": "1.2.0",
+      "capabilityId": "devtools.compute.merge.columns",
+      "title": "CSV 按行号拼列",
+      "scope": "输入左表；选项为JSON，例如 {\"format\":\"csv\",\"right\":\"id,team\\n1,A\",\"left_key\":\"id\",\"right_key\":\"id\"}。支持csv、tsv、json；返回报告、结果表与可复制CSV。"
+    },
+    {
+      "sourceToolId": "data",
+      "sourceVersion": "1.13.1",
+      "capabilityId": "devtools.compute.table.json",
+      "title": "表格转 JSON",
+      "scope": "输入CSV/TSV/JSON；选项JSON例如 {\"format\":\"csv\"}。可增加query关键词、sort列名、descending布尔值，返回可复制JSON与行数报告。"
+    },
+    {
+      "sourceToolId": "data",
+      "sourceVersion": "1.13.1",
+      "capabilityId": "devtools.compute.table.csv",
+      "title": "表格转 CSV",
+      "scope": "输入CSV/TSV/JSON；选项JSON例如 {\"format\":\"json\"}。可增加query关键词、sort列名、descending布尔值，返回带正确引号转义的CSV与行数报告。"
+    },
+    {
+      "sourceToolId": "data",
+      "sourceVersion": "1.13.1",
+      "capabilityId": "devtools.compute.table.query",
+      "title": "表格筛选与排序",
+      "scope": "输入表格；选项JSON例如 {\"format\":\"csv\",\"query\":\"Alice\",\"sort\":\"age\",\"descending\":false,\"output\":\"json\"}。output支持csv/tsv/json；CSV字段保持文本，JSON数值按数值排序。不读取文件。"
+    }
+  ]
+}

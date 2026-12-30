@@ -2,7 +2,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from provider_provenance import digest, inspect
+from unittest.mock import patch
+from provider_provenance import digest, inspect, load
+from time_zone_catalog import FROZEN, PLUGIN, revise, source_version, versioned_tools
 
 
 class ProvenanceTests(unittest.TestCase):
@@ -95,6 +97,73 @@ class ProvenanceTests(unittest.TestCase):
         result = inspect(self.candidate, self.receipt)
         self.assertEqual(result['compressionPreflight']['risks'][0]['path'], 'oversize.request')
         self.assertEqual((self.candidate/'oversize.request').read_bytes(), data)
+
+
+class TimeZoneTests(unittest.TestCase):
+    def test_live_catalog_uses_current_source(self):
+        tool = {'id': 'time-zone', 'tool_version': '0.1.3'}
+        other = {'id': 'timezone', 'tool_version': '9.9.9'}
+        self.assertEqual(source_version({'tools': [other, tool]}), '0.1.3')
+        for rows in ([other], [tool, tool], [{'id': 'time-zone'}]):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                source_version({'tools': rows})
+
+    def test_conflicting_identity_or_version_is_rejected(self):
+        for row in [{'sourceToolId': 'timezone'},
+                    {'sourceToolId': 'time-zone', 'version': '0.1.3'},
+                    {'sourceToolId': 'time-zone', 'sourceVersion': '0.2.0'}]:
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                versioned_tools([row], '0.1.2')
+
+    def frozen(self, root, version):
+        source = root/'original'
+        source.mkdir()
+        tools = [{'sourceToolId': 'time-zone', 'capabilityId': 'convert'}]
+        if version == '0.2.0':
+            tools.append({'sourceToolId': 'time-zone', 'operationId': 'view'})
+        (source/'plugin.json').write_bytes(json.dumps({
+            'id': PLUGIN, 'version': version,
+            'contributes': {'capabilities': [{'id': 'convert'}]}}).encode())
+        (source/'catalog.json').write_bytes(json.dumps({
+            'packageId': PLUGIN, 'packageVersion': version, 'tools': tools}).encode())
+        (source/'tools.wasm').write_bytes(b'fixture')
+        rows = [{'path': p.name, 'size': p.stat().st_size, 'sha256': digest(p.read_bytes())}
+                for p in sorted(source.iterdir())]
+        receipt = root/'receipt.json'
+        receipt.write_bytes(json.dumps({'pluginId': PLUGIN, 'packageVersion': version,
+                                        'files': rows, 'signatureVerified': False}).encode())
+        return source, receipt, root/'revised'
+
+    def test_revision_preserves_input_and_covers_view(self):
+        for version in ('0.1.0', '0.2.0'):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                src, receipt, dst = self.frozen(Path(tmp), version)
+                before = (src/'catalog.json').read_bytes()
+                parent = digest(receipt.read_bytes())
+                with patch.dict(FROZEN, {version: (parent, '0.1.2')}):
+                    proof = revise(src, receipt, dst)
+                    with self.assertRaises(ValueError):
+                        revise(src, receipt, dst)
+                self.assertEqual(proof['operations'][0]['toolVersion'], '0.1.2')
+                self.assertEqual((src/'catalog.json').read_bytes(), before)
+                self.assertEqual((dst/'tools.wasm').read_bytes(), b'fixture')
+                self.assertEqual(load(Path(tmp)/'revised-verification.json')['parentReceiptSha256'], parent)
+                for row in load(dst/'catalog.json')['tools']:
+                    self.assertEqual(row['sourceVersion'], '0.1.2')
+
+    def test_unknown_or_modified_parent_never_produces_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, receipt, dst = self.frozen(Path(tmp), '0.1.0')
+            with self.assertRaisesRegex(ValueError, 'Unknown frozen'):
+                revise(src, receipt, dst)
+            with patch.dict(FROZEN, {'0.1.0': (digest(receipt.read_bytes()), '0.1.2')}):
+                with self.assertRaisesRegex(ValueError, 'outside'):
+                    revise(src, receipt, src/'nested')
+                (src/'tools.wasm').write_bytes(b'changed')
+                with self.assertRaisesRegex(ValueError, 'Frozen file differs'):
+                    revise(src, receipt, dst)
+            self.assertFalse(dst.exists())
+            self.assertFalse((Path(tmp)/'revised-verification.json').exists())
 
 
 if __name__ == '__main__':

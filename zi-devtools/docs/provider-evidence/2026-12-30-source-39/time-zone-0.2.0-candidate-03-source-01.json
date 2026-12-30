@@ -1,0 +1,102 @@
+{
+  "evidenceFormat": "zi-devtools.operation-provenance/1",
+  "packageId": "com.zicode.devtools.time-zone",
+  "packageVersion": "0.2.0",
+  "manifestSha256": "b4f559b3eb3abb380e3691713e41a90600c73ad444868531c6ecb049dbcbcfb4",
+  "catalogSha256": "c9ce4a8c5339aa93a90c50c3b598bfe714ecb389e33d4fe8006ddc43e657fb21",
+  "receiptSha256": "2e58b3cc4e39cc4f554929c59da7eceabc6d5e65e1a88052119ab5aa1f95ec8c",
+  "directoryIndexSha256": "b168ab60a68bda72b4f206995b46402e751b606fd2c1a964f4d8b25259daad0d",
+  "directoryIndexEncoding": {
+    "encoding": "UTF-8",
+    "objectKeyOrder": [
+      "path",
+      "size",
+      "sha256"
+    ],
+    "fileOrder": "path ascending",
+    "ensureAscii": false,
+    "separators": [
+      ",",
+      ":"
+    ],
+    "trailingNewline": false
+  },
+  "files": [
+    {
+      "path": "LICENSE",
+      "size": 1097,
+      "sha256": "9c2c89b705d4867136b15febaedc94a0ab4cfc32e98ad05f11abe8d837310732"
+    },
+    {
+      "path": "NOTICE",
+      "size": 104,
+      "sha256": "0a1fb6f489354378c76b786f8a417b16a23678cc4a2363b436c40b0094094183"
+    },
+    {
+      "path": "README.md",
+      "size": 1633,
+      "sha256": "ce9f4450ca9cf8bb5219ad0129b2a655d248faad473275ca698e0c4fc7e280bf"
+    },
+    {
+      "path": "catalog.json",
+      "size": 906,
+      "sha256": "c9ce4a8c5339aa93a90c50c3b598bfe714ecb389e33d4fe8006ddc43e657fb21"
+    },
+    {
+      "path": "fixtures.json",
+      "size": 39170,
+      "sha256": "8d5013e6eb17d8527e90d372c0240b38b5c25eb9df28ae394070b30df0c61025"
+    },
+    {
+      "path": "plugin.json",
+      "size": 12696,
+      "sha256": "b4f559b3eb3abb380e3691713e41a90600c73ad444868531c6ecb049dbcbcfb4"
+    },
+    {
+      "path": "provenance.json",
+      "size": 42023,
+      "sha256": "a36b795394415889689497a35b315d7938111b85e7ee4a52383c0de278b0829a"
+    },
+    {
+      "path": "runtime/tools.wasm",
+      "size": 1169030,
+      "sha256": "bc172f6ae3835dec7180882ab13f0ffa719541b5e47626a051526f35deab28e0"
+    },
+    {
+      "path": "views/main.html",
+      "size": 32162,
+      "sha256": "1ce20c106bf8f21ea442f21e17a41f7b4354d035f078e96039dfd32cf42e80c0"
+    }
+  ],
+  "operations": [
+    {
+      "operationId": "devtools.time-zone.convert",
+      "sourceToolId": "time-zone",
+      "toolVersion": "0.1.2"
+    }
+  ],
+  "compressionPreflight": {
+    "algorithm": "raw DEFLATE level 6",
+    "maximumRatio": 200,
+    "risks": [],
+    "hostPackageValidationRequired": true
+  },
+  "publisherSignatureVerified": false,
+  "hostProfile": false,
+  "revisionEvidence": {
+    "parentReceiptSha256": "a98ae1625bb128469c12d1ca3c0cc86720dbefbf640ef83a05baa1364412b300",
+    "sourceRevision": "de84fe7af82c687ac30596257a9975954625cf55",
+    "wasmSourceRevision": "a699b65e10d602e3dc02b2041df0f14b29eea2ca",
+    "sourceCatalogSha256": "9cae4e8f6c033582c113645b8f48fdb340e6c99d04214bbdb04c5303e7e34386",
+    "changedFiles": [
+      "catalog.json"
+    ],
+    "workerSha256": "e58c800b1cecc709d64c64d11680a373ade41cb59e33fe098966d82e60ea6cf2",
+    "historicalParity": 45,
+    "currentParity": 43,
+    "currentDifferences": [
+      "historical-second-offset",
+      "extended-native-calendar-low"
+    ]
+  }
+}

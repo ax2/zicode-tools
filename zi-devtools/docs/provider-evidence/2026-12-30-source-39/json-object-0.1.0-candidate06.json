@@ -1,0 +1,135 @@
+{
+  "packageId": "com.zicode.devtools.json-object",
+  "packageVersion": "0.1.0",
+  "source": {
+    "revision": "65f9aa63c831a4540bdd5731aa4da3de76dbd4b8",
+    "dirty": true
+  },
+  "originalReceiptSha256": "51599cd787f007e4fbd4b6eeed8d669fa6ef1fef7598a2c3713752db4695ffe7",
+  "wasm": {
+    "sha256": "97113b847130f981e388c19d1929bc5e17039f65e342b275048108c34602fd8a",
+    "bytes": 218589
+  },
+  "matchedPackageFiles": 37,
+  "wasiReplayCases": 10,
+  "nativeRebuilt": false,
+  "reproducibleBuildVerified": false,
+  "publisherSignatureVerified": false,
+  "inputs": [
+    {
+      "path": "Cargo.toml",
+      "expectedSha256": "4eee67e9cc63c4e7ca34970483860fb85b3773e30210f14d814c4da9a1e64894",
+      "atRecordedCommit": "different",
+      "match": "missing"
+    },
+    {
+      "path": "Cargo.lock",
+      "expectedSha256": "41dfa45bceb2e522279a6d524433c3d8d1546b7add9033b7eed6f0580b17ff78",
+      "atRecordedCommit": "different",
+      "match": "missing"
+    },
+    {
+      "path": "crates/zi-json-core/Cargo.toml",
+      "expectedSha256": "ad6b87789eafddb3ea4a5ae2d26253c5c5f986b26fbbbc96e46c4d19156cfa94",
+      "atRecordedCommit": "different",
+      "match": "exact",
+      "matchingGitBlobAfterCRLF": "24e7cb011d02f689dcbad6102116cde3d74da058"
+    },
+    {
+      "path": "crates/zi-json-core/src/lib.rs",
+      "expectedSha256": "3528f48ef1e350e5f88dd03659acc5d5377ca488c5464c40776da028082c5e64",
+      "atRecordedCommit": "different",
+      "match": "exact",
+      "matchingGitBlob": "0819b4a231ddd80c4ad011d3d61d8f05275d0933"
+    },
+    {
+      "path": "crates/zi-json-object-wasi/Cargo.toml",
+      "expectedSha256": "2f1e83ba1b534bbbb84a7d3b34b24cb09141ae5f59c51bbbda6978a9780a2879",
+      "atRecordedCommit": "missing",
+      "match": "exact",
+      "matchingGitBlob": "30f7a90ee72e1ca2171175ecefc00571a1c6d864"
+    },
+    {
+      "path": "crates/zi-json-object-wasi/src/lib.rs",
+      "expectedSha256": "c7527cac211c6e50910b6b0e960869bad91665727d9b5e6f573a761fad57cca5",
+      "atRecordedCommit": "missing",
+      "match": "exact",
+      "matchingGitBlob": "60af833b696b7c0358b6f5ee349f35af01a02a81"
+    },
+    {
+      "path": "crates/zi-json-object-wasi/src/main.rs",
+      "expectedSha256": "b6b511d5c8da82263085d18da3e503200d524c54a8f652fca8fbfeb80b0723fd",
+      "atRecordedCommit": "missing",
+      "match": "exact",
+      "matchingGitBlob": "c68e516ec35c8d258b6b466b676fdab2220bc751"
+    },
+    {
+      "path": "crates/zi-text-core/src/lib.rs",
+      "expectedSha256": "cf7ea21806bef3142b468f73ffd47b784eb202ec35367badab5c7c715de5fc0a",
+      "atRecordedCommit": "different",
+      "match": "exact",
+      "matchingGitBlob": "dbd8ea3de21c777a4f166bc242f8b59673a1b13b"
+    },
+    {
+      "path": "plugins/json-object/plugin.json",
+      "expectedSha256": "ada25a4cbb701d687f1bf2ab7fcfac07257200fd41a82d303b7c8b4ee03c80bc",
+      "atRecordedCommit": "missing",
+      "match": "exact",
+      "matchingPackageFile": "plugin.json"
+    },
+    {
+      "path": "plugins/json-object/catalog.json",
+      "expectedSha256": "d1f074ad8c436ff734ee6b95b7c67086a71a70b27558447ece136b7f5212514b",
+      "atRecordedCommit": "missing",
+      "match": "recoverable",
+      "reconstruction": "Restore source.revision to REPLACED_BY_PACKAGE_BUILDER, UTF-8, LF, indent 2, final newline"
+    },
+    {
+      "path": "plugins/json-object/output.schema.json",
+      "expectedSha256": "50fc2a272ac92a6038ff19e6cbcc5387dca0a7fceee1ad41cdff7192c381becd",
+      "atRecordedCommit": "missing",
+      "match": "exact",
+      "matchingGitBlob": "10c9b495a13e1381fc4d66624999f61c805a651d"
+    },
+    {
+      "path": "plugins/json-object/README.md",
+      "expectedSha256": "eddb96edd92ecb67117ec6c21261b6a8ec7483b0063dbd6e42828d7634d89c80",
+      "atRecordedCommit": "missing",
+      "match": "exact",
+      "matchingPackageFile": "README.md"
+    },
+    {
+      "path": "scripts/verify_json_object_wasi.py",
+      "expectedSha256": "521cefe0eed812a5ae8db53fc27519495e3b75e9a486c3dd314a6faee370f7d4",
+      "atRecordedCommit": "missing",
+      "match": "exact",
+      "matchingPackageFile": "verification/verify_json_object_wasi.py"
+    },
+    {
+      "path": "scripts/run_text_wasi.mjs",
+      "expectedSha256": "8fbe77a8a23c8d44284df436173e79e16779e09c2ab6956e43d9793c5302411d",
+      "atRecordedCommit": "match",
+      "match": "exact",
+      "matchingGitBlob": "473d7b5cd9ef32f0e68db2d16526464b515f9c2f"
+    },
+    {
+      "path": "scripts/verify_json_object_fuel.py",
+      "expectedSha256": "bcc249a4e9e35182939692d4079caf08ed173b3ba387ebf74f5bef31fe462472",
+      "atRecordedCommit": "missing",
+      "match": "exact",
+      "matchingGitBlob": "80c923332894d6cf1695871c0b5ecf5fda957ee8"
+    },
+    {
+      "path": "scripts/package_json_object_plugin.py",
+      "expectedSha256": "e9299f39068e14bf823c44b6b4bf8e1fac7df99822493724f908412eccb115de",
+      "atRecordedCommit": "missing",
+      "match": "missing"
+    },
+    {
+      "path": "docs/tools.json",
+      "expectedSha256": "1f89785e248bdf23d32ef5ff62c9d840a6a3c5a6c2be286aba0dc2d3eb84f925",
+      "atRecordedCommit": "different",
+      "match": "missing"
+    }
+  ]
+}

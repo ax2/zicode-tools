@@ -8,6 +8,7 @@ import shutil
 import subprocess
 
 from package_disk_inspector_plugin import dump, obj, string
+from time_zone_catalog import source_version, versioned_tools
 from verify_time_zone_plugin import (
     CAPABILITY, CONTRACT, IANA, MAX_RESULT, PLUGIN, check, compact, digest, fixtures, request,
 )
@@ -105,6 +106,7 @@ def main():
     if package.exists() or receipt.exists():
         parser.error("package and receipt must be new")
     html = view_html()
+    tool_version = source_version(json.loads((ROOT/'docs/tools.json').read_bytes()))
     module=args.module.read_bytes()
     proof=json.loads(args.evidence.read_text(encoding="utf-8"))
     fixed=list(fixtures())
@@ -140,10 +142,10 @@ def main():
     dump(package/"plugin.json",manifest())
     dump(package/"catalog.json",dict(contract="zicode.devtools-plugin/1.0.0-rc.1",packageId=PLUGIN,packageVersion=VERSION,
         deliveryStatus="unsigned_provider_candidate_not_host_accepted",
-        tools=[dict(sourceToolId=SOURCE,capabilityId=CAPABILITY,title="IANA 时间换算",status="candidate",
+        tools=versioned_tools([dict(sourceToolId=SOURCE,capabilityId=CAPABILITY,title="IANA 时间换算",status="candidate",
                     scope=SCOPE,tzdbVersion=IANA),
                dict(sourceToolId=SOURCE,operationId=OPERATION,title=TITLE,kind="view-operation",
-                    status="candidate",scope="搜索时区、按顺序换算并逐行复制。",tzdbVersion=IANA)]))
+                    status="candidate",scope="搜索时区、按顺序换算并逐行复制。",tzdbVersion=IANA)], tool_version)))
     dump(package/"fixtures.json",dict(generator="scripts/verify_time_zone_plugin.py",cases=proof["cases"]))
     dump(package/"provenance.json",dict(sourceRevision=source,wasmSourceRevision=module_source,dirty=False,signature="unsigned",
         builtAt=datetime.now(timezone.utc).isoformat(),wasmTarget="wasm32-wasip1",wasmProfile="plugin",

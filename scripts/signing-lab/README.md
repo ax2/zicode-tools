@@ -10,6 +10,8 @@
 
 ## 服务复验
 
+冻结样本按 [snapshot.mjs](snapshot.mjs) 固定的四份回执读取。`--fixture-inventory` 仅供清点历史样本，输出 `fixtureOnly` 和 `sourceDirty`。旧 timezone 与 regex-replace 的 provenance.json 标有未提交来源，普通预检和 `--audit-only` 均应拒绝。隔离验签不改变它们的来源状态。
+
 使用 Windows x64、PowerShell 7、Node 22.20、Python 3.12。准备官方 Vault 2.2.3 Windows amd64 的 vault.exe（摘要见 [run.mjs](run.mjs)），以及下表中四个冻结目录。每个目录同级都要有原始的 `<目录名>-verification.json`。通过验收资料保管方取得这些输入，保留回执原始字节。仓库不包含二进制、候选包或桌面档案。
 
 | 目录 | 仅供升级测试的版本 |

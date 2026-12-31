@@ -12,6 +12,8 @@ import shutil
 import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from candidate_source import source_state
 from zoneinfo import ZoneInfo
 
 R = Path(__file__).resolve().parents[1]
@@ -387,8 +389,7 @@ shutil.copyfile(R / "LICENSE", D / "LICENSE")
 dump(
     D / "provenance.json",
     {
-        "sourceRevision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=R, text=True).strip(),
-        "dirty": True,
+        **source_state(R),
         "builtAt": datetime.now(timezone.utc).isoformat(),
         "core": "zi-time-zone-core/0.1.0",
         "adapter": "zi-timezone-wasi/0.1.0",

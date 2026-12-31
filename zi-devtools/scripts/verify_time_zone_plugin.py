@@ -84,7 +84,7 @@ def fixtures():
         yield fixture("apia-skipped-date-"+local, args("2011-12-30 "+local,"Pacific/Apia"),
                       gap("2011-12-29 23:59","2011-12-31 00:00"))
     yield fixture("historical-second-offset",args("1910-01-01 00:00","Asia/Kathmandu"),
-                  unique("1909-12-31T18:18:44+00:00","+05:41",row("UTC","1909-12-31 18:18:44","+00:00")))
+                  unique("1909-12-31T18:18:44+00:00","+05:41:16",row("UTC","1909-12-31 18:18:44","+00:00")))
     yield fixture("iana-2025b-coyhaique-distinct-from-santiago",args("2026-07-01 10:15","America/Coyhaique",["America/Santiago"]),
                   unique("2026-07-01T13:15:00+00:00","-03:00",row("America/Santiago","2026-07-01 09:15:00","-04:00")))
     yield fixture("paraguay-permanent-minus-three",args("2026-06-01 00:00","America/Asuncion"),
@@ -94,8 +94,8 @@ def fixtures():
     yield fixture("choice-has-no-effect-on-unique-local",args("2000-02-29 18:43:28",ambiguousChoice="later"),
                   dict(**unique("2000-02-29T18:43:28+00:00","+00:00",row("UTC","2000-02-29 18:43:28","+00:00")),selectedChoice=None))
     yield fixture("extended-native-calendar-low",args("-262143-01-01 00:00:00","UTC",["Pacific/Apia","America/Los_Angeles"]),
-                  unique("-262143-01-01T00:00:00+00:00","+00:00",row("Pacific/Apia","-262143-01-01 12:33:04","+12:33"),
-                         row("America/Los_Angeles","-262144-12-31 16:07:02","-07:53")))
+                  unique("-262143-01-01T00:00:00+00:00","+00:00",row("Pacific/Apia","-262143-01-01 12:33:04","+12:33:04"),
+                         row("America/Los_Angeles","-262144-12-31 16:07:02","-07:52:58")))
     yield fixture("extended-native-calendar-high",args("+262142-12-31 23:59:59","UTC",["Pacific/Kiritimati"]),
                   unique("+262142-12-31T23:59:59+00:00","+00:00",row("Pacific/Kiritimati","+262143-01-01 13:59:59","+14:00")))
     for invalid in ("1900-02-29 13:00","2026-11-31 13:00","2026-11-01 01:30:61","2026-11-01T01:30","2026-11-01 01:30 +04:00","１２月",""):

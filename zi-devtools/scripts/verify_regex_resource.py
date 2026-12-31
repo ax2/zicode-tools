@@ -151,9 +151,11 @@ def main():
     p.add_argument("--module", type=Path, required=True)
     p.add_argument("--native", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--execution-profile", choices=(PROFILE, "resource.wasi.regex.review.v1"), default=PROFILE)
     args = p.parse_args()
     module = args.module.read_bytes()
     report = dict(
+        executionProfile=args.execution_profile,
         workerSha256=sha(args.worker.read_bytes()),
         moduleSha256=sha(module),
         nativeSha256=sha(args.native.read_bytes()),
@@ -169,7 +171,7 @@ def main():
                 templateBytes=len(item["replacement"]),
             )
             report["cases"].append(row)
-            result, blobs, elapsed = worker(args.worker, module, item)
+            result, blobs, elapsed = worker(args.worker, module, item, profile=args.execution_profile)
             row["workerMs"] = elapsed
             assert elapsed < 10000, ("production deadline exceeded", row)
             if item["error"]:

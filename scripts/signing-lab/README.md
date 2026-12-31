@@ -49,3 +49,27 @@ $inputs = @{
 脚本在同一次复验中生成 `current` 和 `prior` 两个临时身份，仅在副本内注入 WebView 探针。查看 `current/desktop-report.json`，确认同签 8 阶段覆盖升级、重启、回退、再升级和撤权，换签 6 阶段覆盖旧授权失效、重新审核、重启和撤权。两条路径各核对 204 个文件，共 5 轮 Worker 执行。
 
 换签使用本轮生成的旧身份和合成档案。探针自动操作宿主接口，未覆盖人工文件选择、真实历史分发档案或正式双人审批。测试结束后 Vault 应已停止。若进程被强行中断，核对本轮启动的进程是否退出。复验目录只留在本机，核对完成后可整目录清理。
+
+## 手动选包和权限复验
+
+[工具中心 #39](https://github.com/ax2/zicode-tools/issues/39) 的界面复验使用独立测试身份。在另一台机器先按上面的「服务复验」生成本机样本。将 `$Lab` 设为此次输出下的 `current`，`$DesktopRuntime` 设为可信的测试运行目录。用未注入探针的 Studio 打开全新隔离档案。不要使用日常档案或复用已有的发布者信任。
+
+```powershell
+$ProfileRoot = Join-Path ([IO.Path]::GetTempPath()) ("studio-qa-" + [guid]::NewGuid().ToString("N"))
+$Package = Join-Path $Lab 'test-only/lab-regex-replace-0.zicode-plugin'
+(Get-Content (Join-Path $Lab 'service.json') -Raw | ConvertFrom-Json).testFingerprint
+$Package
+Start-Process -FilePath (Join-Path $DesktopRuntime 'zicode-studio-desktop.exe') -WorkingDirectory $DesktopRuntime -ArgumentList ('--isolated-profile "' + $ProfileRoot + '"')
+```
+
+待 Studio 创建隔离档案后，在仓库根目录运行以下命令。省略 `--watch` 可只采样一次，持续观察最长 1800 秒。输出只写到终端。
+
+```powershell
+python -I -B scripts/signing-lab/observe.py $Lab $ProfileRoot --watch 900
+```
+
+1. 在「工具 → 管理插件 → 安装签名插件包」通过原生选择框打开 `$Package`。核对 Regex Review、版本 0.2.0、`resource.read` 和本轮完整测试指纹。点击「安装已核对签名包」，先取消信任。检查发布者仍为 `absent`，安装文件数为 0。
+2. 再次核对同一测试包并确认信任，在授权页选择「保持停用」。确认 `trusted`、`matches=true`，没有启用或已授予读取权限的记录。在 programming 单独允许读取并启用，核对 `sameSigner` 和读取权限，finance 不应继承。
+3. 单独撤销读取权限，检查插件停用。再撤销该测试发布者，核对 `revoked`。用相同隔离路径重启，验证仍无法重装。逐步记录对话框及操作结果。
+
+观察器比对该批测试包、安装文件与本地登记状态，不执行安装或授权。场景缺席表示无记录，`resource.read` 为 `null` 表示无显式值。不能仅凭缺少记录判定用户点了拒绝，也不能用磁盘状态证明实际执行已被阻止。手动弹窗与重启后的行为需现场核对。不要提交测试包、档案或原始日志。

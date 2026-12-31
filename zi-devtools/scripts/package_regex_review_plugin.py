@@ -12,6 +12,8 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+from candidate_source import source_state
+
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = "com.zicode.devtools.regex-replace"
 CAPABILITY = "devtools.regex.replace.resources"
@@ -57,6 +59,7 @@ if args.verify_only:
 assert args.proof, "--proof must identify real native/Worker evidence"
 proof = json.loads(args.proof.read_text(encoding="utf-8"))
 wasm = ROOT / "target/wasm32-wasip1/plugin/zi-regex-replace-wasi.wasm"
+assert proof["executionProfile"] == PROFILE, "Run verify_regex_resource.py with --execution-profile " + PROFILE
 assert proof["passed"] and proof["moduleSha256"] == sha(wasm.read_bytes())
 assert all(c["passed"] for c in proof["cases"]) and len(proof["cases"]) >= 40
 assert not destination.exists() and not receipt_path.exists(), "Use a fresh immutable candidate"
@@ -333,8 +336,7 @@ shutil.copyfile(contract, destination / "HOST-CONTRACT.md")
 dump(
     destination / "provenance.json",
     {
-        "sourceRevision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-        "dirty": True,
+        **source_state(ROOT),
         "builtAt": datetime.now(timezone.utc).isoformat(),
         "signature": "unsigned",
         "core": "zi-regex-core/0.1.0",

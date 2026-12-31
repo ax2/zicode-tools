@@ -22,7 +22,7 @@ def read_json(path):
     return json.loads(path.read_bytes(), object_pairs_hook=unique_fields)
 
 
-def review(candidate, receipt):
+def review(candidate, receipt, *, fixture_inventory=False):
     policy = read_json(POLICY)
     if (policy["schemaVersion"] != 1 or policy["publisher"] != "zicode"
             or policy["algorithm"] != "Ed25519" or policy["status"] != "disabled"):
@@ -46,7 +46,15 @@ def review(candidate, receipt):
     # inspect verifies the original digest in listed order, then exports a separate
     # sorted inventory. Its digest can legitimately differ from the receipt.
     proof = inspect(candidate, receipt)
-    if record.get("source", {}).get("dirty") or catalog.get("source", {}).get("dirty"):
+    sources = [item["source"] for item in (record, catalog) if "source" in item]
+    # Most non-JSON candidates record their build state only in this indexed file.
+    if any(item["path"] == "provenance.json" for item in record["files"]):
+        sources.append(read_json(candidate / "provenance.json"))
+    if not sources or any(not isinstance(item, dict) or type(item.get("dirty")) is not bool
+                          for item in sources):
+        raise ValueError("Missing or invalid candidate source state")
+    dirty = any(item["dirty"] for item in sources)
+    if dirty and not fixture_inventory:
         raise ValueError("Uncommitted candidate source")
     return {
         "publisher": policy["publisher"],
@@ -59,6 +67,8 @@ def review(candidate, receipt):
         "operations": proof["operations"],
         "compressionRisks": proof["compressionPreflight"]["risks"],
         "scopeMatched": True,
+        "sourceDirty": dirty,
+        "fixtureOnly": fixture_inventory,
         "signingEnabled": False,
         "signatureIssued": False,
     }
@@ -68,15 +78,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("receipt", type=Path)
-    parser.add_argument("--audit-only", action="store_true",
-                        help="Return success for a matching unsigned inventory only")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--audit-only", action="store_true",
+                      help="Check unsigned inventory and reject any declared dirty source")
+    mode.add_argument("--fixture-inventory", action="store_true",
+                      help="Read historical QA inventory including its dirty flag. Never approve it")
     args = parser.parse_args()
     try:
-        report = review(args.candidate.absolute(), args.receipt.absolute())
+        report = review(args.candidate.absolute(), args.receipt.absolute(),
+                        fixture_inventory=args.fixture_inventory)
     except (OSError, ValueError, TypeError, KeyError) as error:
         parser.error(str(error))
     print(json.dumps(report, indent=2))
-    if not args.audit_only:
+    if not (args.audit_only or args.fixture_inventory):
         parser.exit(3, "Formal signing is disabled pending custody and signer review.\n")
 
 

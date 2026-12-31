@@ -38,9 +38,10 @@ for (const [i, d] of candidates.entries()) {
   need(sha(read(receipt)) === digest, "receipt pin");
   const entry = join(tools, "zi-devtools/scripts/plugin_signing_preflight.py");
   const args = ["-E", "-s", "-B", entry, d, receipt];
-  const audit = json(execFileSync(python, [...args, "--audit-only"], { windowsHide: true }));
+  const audit = json(execFileSync(python, [...args, "--fixture-inventory"], { windowsHide: true }));
   need(
-    audit.scopeMatched &&
+    audit.fixtureOnly &&
+      audit.scopeMatched &&
       !audit.signingEnabled &&
       !audit.signatureIssued &&
       audit.pluginId === cfg.pluginIds[i],
@@ -50,7 +51,10 @@ for (const [i, d] of candidates.entries()) {
   try {
     execFileSync(python, args, { windowsHide: true, stdio: "pipe" });
   } catch (e) {
-    denied = e.status === 3;
+    // Only the pinned lab receipts above may use historical dirty builds.
+    denied = audit.sourceDirty
+      ? e.status === 2 && e.stderr?.toString().includes("Uncommitted candidate source")
+      : e.status === 3;
   }
   need(denied, "formal gate");
   const p = join(scratch, n);

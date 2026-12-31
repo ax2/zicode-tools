@@ -8,9 +8,10 @@ import hashlib
 import json
 import re
 import shutil
-import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+
+from candidate_source import source_state
 
 R = Path(__file__).resolve().parents[1]
 p = argparse.ArgumentParser()
@@ -126,8 +127,7 @@ runtime_sha = hashlib.sha256((D / "runtime/tools.wasm").read_bytes()).hexdigest(
 dump(
     D / "provenance.json",
     {
-        "sourceRevision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=R, text=True).strip(),
-        "dirty": True,
+        **source_state(R, base),
         "builtAt": datetime.now(timezone.utc).isoformat(),
         "interfaceOnlyUpdate": True,
         "runtimeSourceCandidate": base.name,

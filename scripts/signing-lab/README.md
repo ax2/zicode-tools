@@ -2,9 +2,11 @@
 
 用于 [#39](https://github.com/ax2/zicode-tools/issues/39) 的本机测试。四个插件共用一把临时 Ed25519 专钥。每次启动 Vault 都生成新身份，测试审批由脚本提供。正式发布者策略必须保持 `disabled`，公钥、服务引用、保管人和复核人必须为空。不要传入正式凭据或把产物用于分发。
 
+历史分发核查、Studio 0.7.2 建档和换签迁移请见[历史复验说明](HISTORY.md)。历史模式须显式提供旧版安装包和解包工具。
+
 ## 日常回归
 
-在仓库根目录运行 `bun run test:signing-lab`。Node 22 和 Python 3.12 的标准库即可执行策略、请求、重放、验签和 ZIP 边界测试。Windows CI 仅执行这部分，不下载 Vault 或启动桌面。
+在仓库根目录运行 `bun run test:signing-lab`。Node 22 和 Python 3.12 的标准库即可执行策略、请求、重放、验签、ZIP 边界、分发清单和迁移规则测试。Windows CI 仅执行这部分，不下载 Vault 或启动桌面。
 
 ## 服务复验
 

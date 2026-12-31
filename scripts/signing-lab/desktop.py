@@ -13,6 +13,10 @@ import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path as P
 
+# The entry point runs with python -I, so import only from this script directory.
+sys.path.insert(0, str(P(__file__).resolve().parent))
+import history  # noqa: E402
+
 if not __debug__ or sys.platform != "win32":
     raise RuntimeError("Use Windows Python with assertions enabled")
 workspace = P(sys.argv[1]).resolve()
@@ -67,8 +71,7 @@ shutil.copyfile(source / exe.name, exe)
 shutil.copyfile(source / "package.json", desk / "package.json")
 assert hashlib.sha256(exe.read_bytes()).hexdigest() == pinned
 assert json.loads((base / "service.json").read_bytes())["vaultStopped"]
-html = (desk / "public/index.html").read_text(encoding="utf-8-sig")
-assert "</body>" in html
+historical = len(sys.argv) > 3
 
 
 def loadpacks(folder):
@@ -83,16 +86,36 @@ def loadpacks(folder):
     return packs
 
 
-def run(mode, phases):
+def run(mode, phases, runtime=desk):
+    exe = runtime / "zicode-studio-desktop.exe"
+    page = runtime / "public/index.html"
+    original_html = page.read_bytes()
+    html = original_html.decode("utf-8-sig")
+    assert "</body>" in html
     root = base / mode
     root.mkdir()
     profile = workspace / ("profile-" + mode)
     assert not profile.exists()
     template = (P(__file__).parent / "probe.js").read_text(encoding="utf-8-sig")
-    packages = loadpacks(base)
+    if historical and mode != "old":
+        archive = workspace / "profile-old"
+        saved = archive / "data/plugins"
+        if mode == "legacy":
+            saved = workspace / "legacy/plugins"
+        profile.mkdir()
+        shutil.copyfile(archive / "profile.json", profile / "profile.json")
+        shutil.copytree(saved, profile / "data/plugins")
+        assert history.inventory(saved) == history.inventory(profile / "data/plugins")
+    packages = loadpacks(
+        workspace / "prior" if historical and mode == "changed" else base
+    )
     assert len(packages) == 8 and len(set(x["signer"] for x in packages)) == 1
-    if mode == "changed":
-        prior = loadpacks(workspace / "prior")
+    if mode in ("changed", "legacy"):
+        prior = loadpacks(
+            (workspace / "legacy" if mode == "legacy" else base)
+            if historical
+            else workspace / "prior"
+        )
         for x in prior:
             if x["i"] != 0:
                 continue
@@ -140,8 +163,7 @@ def run(mode, phases):
             done = threading.Event()
             path = "/probe-" + uuid.uuid4().hex
             name = "qa-" + phase + "-" + uuid.uuid4().hex + ".js"
-            script = desk / "public" / name
-            page = desk / "public/index.html"
+            script = runtime / "public" / name
             script.write_text(
                 template.replace("__PHASE__", phase).replace(
                     "__ENDPOINT__", str(srv.server_port) + path
@@ -164,7 +186,7 @@ def run(mode, phases):
             ):
                 p = subprocess.Popen(
                     [str(exe), "--isolated-profile", str(profile)],
-                    cwd=desk,
+                    cwd=runtime,
                     stdout=out,
                     stderr=err,
                     startupinfo=si,
@@ -191,7 +213,7 @@ def run(mode, phases):
                     if p.poll() is None:
                         p.terminate()
                         p.wait(timeout=12)
-                    page.write_text(html, encoding="utf-8")
+                    page.write_bytes(original_html)
                     script.unlink()
             time.sleep(1.2)
             reg = profile / "data/plugins/registry.json"
@@ -200,5 +222,27 @@ def run(mode, phases):
         srv.shutdown()
 
 
-run("same", "control base upgrade restart rollback forward revoke retired".split())
-run("changed", "base switch review restart revoke retired".split())
+if not historical:
+    run("same", "control base upgrade restart rollback forward revoke retired".split())
+    run("changed", "base switch review restart revoke retired".split())
+else:
+    setup, tool = map(P, sys.argv[3:5])
+    if len(sys.argv) == 6:
+        history.stage_legacy(P(sys.argv[5]), workspace / "legacy")
+    old_runtime = history.unpack(workspace, setup, tool)
+    run("old", ["issue", "reopen"], old_runtime)
+    archive = workspace / "profile-old/data/plugins"
+    frozen = history.inventory(archive)
+    (base / "original.json").write_text(
+        json.dumps(frozen, sort_keys=True), encoding="utf8"
+    )
+    for scenario in ("same", "changed", "legacy"):
+        if scenario == "legacy" and len(sys.argv) != 6:
+            continue
+        steps = (
+            "upgrade restart rollback forward"
+            if scenario == "same"
+            else "switch review restart"
+        )
+        run(scenario, ["migrate", "persist", *steps.split(), "revoke", "retired"])
+        assert history.inventory(archive) == frozen

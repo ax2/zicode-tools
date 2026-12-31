@@ -99,7 +99,7 @@ async function go() {
     return ps;
   };
   const mode = "__MODE__",
-    before = (n) => (n === json ? "0.1.1" : "0.2.0"),
+    before = (n) => (mode === "legacy" ? "0.1.0" : n === json ? "0.1.1" : "0.2.0"),
     after = (n) => (n === json ? "0.1.2" : "0.2.1");
   const check = async (stage, up, enabled = true) => {
     const ps = await states(stage);
@@ -131,6 +131,27 @@ async function go() {
       );
     }
   };
+  if (phase === "issue") {
+    ok(!(await list()).length, "empty profile required");
+    await noTrust(0);
+    for (const n of names) await install(n, 0, n === json);
+    // The 0.7.2 host predates activateReviewed. Let its own API write both scenes.
+    for (const n of names) {
+      for (const s of [scene, "finance"]) {
+        const enabled = s === scene;
+        if (n === json || n === rx) await host.setPermission(s, id(n), n === json ? pi : rr, enabled);
+        await host.setEnabled(s, id(n), enabled);
+      }
+    }
+    await check("issued", false);
+    record("passed");
+    return;
+  }
+  if (["reopen", "migrate", "persist"].includes(phase)) {
+    await check("intact", false);
+    record("passed");
+    return;
+  }
   if (phase === "control") {
     for (const a of pkgs) {
       let reason = "";
@@ -159,15 +180,17 @@ async function go() {
   if (phase === "switch") {
     await check("existing", false);
     await noTrust(1);
-    let issue = "";
-    try {
-      await install(json, 0, true);
-    } catch (e) {
-      issue = safe(e);
+    if (mode !== "legacy") {
+      let issue = "";
+      try {
+        await install(json, 0, true);
+      } catch (e) {
+        issue = safe(e);
+      }
+      ok(/already installed/i.test(issue), "same version " + issue);
+      record("same-version-denied");
+      await noTrust(1);
     }
-    ok(/already installed/i.test(issue), "same version " + issue);
-    record("same-version-denied");
-    await noTrust(1);
     await check("prior-untouched", false);
     for (const n of names) await install(n, 1, n === json);
     await check("switched", true, false);
@@ -201,7 +224,7 @@ async function go() {
     if (phase === "revoke") {
       await check("pre-revoke", true);
       await send("revoke_plugin_publisher", { keyId: pkgs[0].signer });
-      if (mode === "changed")
+      if (mode === "changed" || mode === "legacy")
         await send("revoke_plugin_publisher", { keyId: pkgs.find((x) => x.i === 2).signer });
     }
     const ps = await states("revoked");

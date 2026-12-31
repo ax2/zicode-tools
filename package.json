@@ -16,7 +16,7 @@
     "dev:native": "bun run sdk:restore && vite --host 127.0.0.1 --mode native --port 5186 --strictPort",
     "typecheck": "tsc --noEmit",
     "test": "node node_modules/vitest/vitest.mjs run",
-    "test:signing-lab": "node --test scripts/signing-lab/lab.test.mjs && python -B -m unittest discover -s scripts/signing-lab -p test_archive.py",
+    "test:signing-lab": "node --test scripts/signing-lab/lab.test.mjs && python -B -m unittest discover -s scripts/signing-lab",
     "test:native": "node --test dev/compare.test.mjs",
     "smoke:native": "node scripts/smoke-native.mjs",
     "build": "bun run sdk:restore && vite build",

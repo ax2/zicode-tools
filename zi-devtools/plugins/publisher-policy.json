@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "publisher": "zicode",
+  "algorithm": "Ed25519",
+  "pluginIds": [
+    "com.zicode.devtools.json-object",
+    "com.zicode.devtools.time-zone",
+    "com.zicode.devtools.timezone",
+    "com.zicode.devtools.regex-replace"
+  ],
+  "status": "disabled",
+  "publicKeyBase64": null,
+  "fingerprintSha256": null,
+  "signingServiceRef": null,
+  "custodian": null,
+  "reviewer": null
+}

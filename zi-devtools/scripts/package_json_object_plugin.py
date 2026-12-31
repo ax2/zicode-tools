@@ -49,6 +49,8 @@ def main() -> None:
     parser.add_argument("--cold-proof", type=Path, required=True)
     parser.add_argument("--engine-provenance", type=Path, required=True)
     parser.add_argument("--cases-dir", type=Path, required=True)
+    parser.add_argument("--reproducible", action="store_true",
+                        help="require clean committed inputs and keep run-specific measurements external")
     parser.add_argument("--refresh-proof", action="store_true",
                         help="create the missing external receipt only after exact candidate file verification")
     parser.add_argument("--output", type=Path,
@@ -116,7 +118,7 @@ def main() -> None:
     assert len(pi_tools) == 1 and pi_tools[0]["capability"] == "devtools.json.object.inspect"
     assert "devtools.json.object.receive" not in {row["capability"] for row in pi_tools}
     source_version = next(tool["tool_version"] for tool in json.loads((ROOT / "docs/tools.json").read_text(encoding="utf-8"))["tools"] if tool["id"] == "json")
-    assert catalog["tools"][0]["version"] == source_version
+    assert all(row["version"] == source_version for row in catalog["tools"])
     assert catalog["contract"] == "zicode.devtools-plugin/1.0.0-rc.1"
     assert catalog["packageId"] == manifest["id"] and catalog["packageVersion"] == manifest["version"]
     assert {row["capabilityId"] for row in catalog["tools"]} == {row["id"] for row in caps}
@@ -124,6 +126,11 @@ def main() -> None:
 
     git = lambda *cmd: subprocess.check_output(["git", *cmd], cwd=ROOT).decode().strip()
     source_state = {"revision": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
+    if args.reproducible:
+        from build_json_candidate import stable_reports
+        if source_state["dirty"] or args.refresh_proof or not __debug__:
+            raise ValueError("A new candidate requires clean inputs and enabled checks")
+        proof, fuel, cold, engine = stable_reports(proof, fuel, cold, engine)
     catalog["source"] = source_state
 
     payload = {
@@ -155,6 +162,14 @@ def main() -> None:
         "verification/README.md": replay_readme,
         "verification/verify_json_object_fuel.py": (ROOT / "scripts/verify_json_object_fuel.py").read_bytes(),
     })
+    if args.reproducible:
+        expected_files.update({
+            "contracts/SOURCE.json": json_bytes({k: v for k, v in source_meta.items() if k != "sourcePath"}),
+            "verification/native-wasi-parity.json": json_bytes(proof),
+            "verification/wasmtime-fuel-proof.json": json_bytes(fuel),
+            "verification/cold-start-proof.json": json_bytes(cold),
+            "verification/engine-provenance.json": json_bytes(engine),
+        })
     for row in proof["cases"]:
         for field in ("requestFile", "expectedFile"):
             expected_files["verification/cases/" + row[field]] = (cases_dir / row[field]).read_bytes()
@@ -174,6 +189,8 @@ def main() -> None:
             contents = path.read_bytes()
             files.append({"path": path.relative_to(output).as_posix(), "sha256": sha(contents), "size": len(contents)})
     assert len(files) <= 256 and sum(row["size"] for row in files) <= 10 * 1024 * 1024
+    if args.reproducible:
+        files = [dict(path=row['path'], size=row['size'], sha256=row['sha256']) for row in files]
     index = json.dumps(files, ensure_ascii=False, separators=(",", ":")).encode()
     sources = [ROOT / path for path in (
         "Cargo.toml", "Cargo.lock", "crates/zi-json-core/Cargo.toml", "crates/zi-json-core/src/lib.rs",
@@ -184,6 +201,12 @@ def main() -> None:
         "scripts/verify_json_object_wasi.py", "scripts/run_text_wasi.mjs", "scripts/verify_json_object_fuel.py",
         "scripts/package_json_object_plugin.py", "docs/tools.json",
     )]
+    if args.reproducible:
+        sources.extend(ROOT / path for path in (
+            "scripts/build_json_candidate.py", "scripts/verify_diagnostics_cold.py",
+            "scripts/tool_directory.py", "scripts/sync_json_object_plugin.py",
+            "scripts/provider_provenance.py", "crates/zi-text-core/Cargo.toml",
+        ))
     receipt = {
         "packageId": manifest["id"], "packageVersion": manifest["version"], "status": "unsigned provider candidate; not Host-accepted",
         "source": source_state, "requiredProfiles": required,
@@ -199,6 +222,11 @@ def main() -> None:
                         "Studio Host negotiation, capture store, receiver search/prepare/confirm, JSON save/readback, permissions and lifecycle are unverified.",
                         "Node WASI functional parity is not a production sandbox or fuel acceptance test."],
     }
+    if args.reproducible:
+        receipt["directoryIndexEncoding"] = dict(
+            hash="SHA-256", encoding="UTF-8", content="files array in listed order",
+            objectKeyOrder=["path", "size", "sha256"], ensureAscii=False,
+            separators=[",", ":"], trailingNewline=False)
     receipt_path = output.parent / (output.name + "-verification.json")
     if receipt_path.exists():
         raise RuntimeError("External receipt already exists; refusing to overwrite it")

@@ -1,0 +1,89 @@
+{
+  "source": {
+    "revision": "eee0821de375c71f37520fbd7e42556ae8d01272",
+    "dirty": false
+  },
+  "receiptSha256": "dc0296e38e85fcfae421df2759520460b07e0cc1465bb8716a56d80605d8483b",
+  "directoryIndexSha256": "68d2db2e47c5894e7bb25dae9bb9ac861e1b682f4d2b1d607dc05cb62b416223",
+  "files": 39,
+  "inputs": 23,
+  "wasm": {
+    "sha256": "bcd91d9f252e68b5592913726badac3141919845aeea4c365bbe0589ebbc970b",
+    "bytes": 201610
+  },
+  "native": {
+    "sha256": "6334ab13b4c9127c397583fe26e11da32d4c40b070c162ba55cd2d4da789d2c6"
+  },
+  "builds": 2,
+  "packageId": "com.zicode.devtools.json-object",
+  "packageVersion": "0.1.1",
+  "sourceToolVersion": "1.3.1",
+  "candidate": "04",
+  "strictDirectoryValidation": true,
+  "worker": [
+    {
+      "case": "inspect-object",
+      "passed": true,
+      "hostError": null
+    },
+    {
+      "case": "receive-object",
+      "passed": true,
+      "hostError": null
+    },
+    {
+      "case": "inspect-empty-object",
+      "passed": true,
+      "hostError": null
+    },
+    {
+      "case": "reject-array",
+      "passed": true,
+      "hostError": null
+    },
+    {
+      "case": "reject-string",
+      "passed": true,
+      "hostError": null
+    },
+    {
+      "case": "reject-extra-input",
+      "passed": true,
+      "hostError": null
+    },
+    {
+      "case": "reject-value-over-8k",
+      "passed": true,
+      "hostError": null
+    },
+    {
+      "case": "reject-129-fields",
+      "passed": true,
+      "hostError": null
+    }
+  ],
+  "compression": {
+    "blocked": [
+      {
+        "path": "verification/cases/009-reject-envelope-over-48k.request",
+        "bytes": 49153,
+        "size": 65,
+        "compression": 8,
+        "tooLarge": true
+      }
+    ],
+    "stored": [
+      {
+        "path": "verification/cases/009-reject-envelope-over-48k.request",
+        "bytes": 49153,
+        "size": 49153,
+        "compression": 0,
+        "tooLarge": false
+      }
+    ],
+    "entries": 39,
+    "allFilesPreserved": true,
+    "signatureIssued": false
+  },
+  "signingEnabled": false
+}

@@ -1,0 +1,47 @@
+# 插件签名隔离复验
+
+用于 [#39](https://github.com/ax2/zicode-tools/issues/39) 的本机测试。四个插件共用一把临时 Ed25519 专钥。每次启动 Vault 都生成新身份，测试审批由脚本提供。正式发布者策略必须保持 `disabled`，公钥、服务引用、保管人和复核人必须为空。不要传入正式凭据或把产物用于分发。
+
+## 日常回归
+
+在仓库根目录运行 `bun run test:signing-lab`。Node 22 和 Python 3.12 的标准库即可执行策略、请求、重放、验签和 ZIP 边界测试。Windows CI 仅执行这部分，不下载 Vault 或启动桌面。
+
+## 服务复验
+
+使用 Windows x64、PowerShell 7、Node 22.20、Python 3.12。准备官方 Vault 2.2.3 Windows amd64 的 vault.exe（摘要见 [run.mjs](run.mjs)），以及下表中四个冻结目录。每个目录同级都要有原始的 `<目录名>-verification.json`。通过验收资料保管方取得这些输入，保留回执原始字节。仓库不包含二进制、候选包或桌面档案。
+
+| 目录 | 仅供升级测试的版本 |
+| --- | --- |
+| json-object-0.1.1-candidate-04 | 0.1.2 |
+| time-zone-0.2.0-candidate-03-source-01 | 0.2.1 |
+| timezone-0.2.0-candidate-01 | 0.2.1 |
+| regex-replace-0.2.0-candidate-01 | 0.2.1 |
+
+以下示例中，先将 `$VaultExe` 设为可执行文件路径，`$Cases` 设为冻结目录的父目录。输入分散时可分别指定。默认在系统临时目录创建全新的 `signing-qa-*`，也可用 `-Workspace` 指定仓库外已存在的短路径目录。
+
+```powershell
+$inputs = @{
+    Vault = $VaultExe
+    JsonObject = Join-Path $Cases 'json-object-0.1.1-candidate-04'
+    TimeZoneHyphen = Join-Path $Cases 'time-zone-0.2.0-candidate-03-source-01'
+    Timezone = Join-Path $Cases 'timezone-0.2.0-candidate-01'
+    RegexReplace = Join-Path $Cases 'regex-replace-0.2.0-candidate-01'
+}
+./scripts/signing-lab/replay.ps1 @inputs
+```
+
+1. [snapshot.mjs](snapshot.mjs) 固定四份回执的 SHA-256。运行器调用仓库预检，确认文件清单匹配且正式签发仍拒绝请求。只在测试副本构造升级版本，源目录和项目版本保持不变。
+2. Vault dev 和 [签名代理](broker.mjs) 仅监听本机回环。代理使用受限身份，按审批内容重建待签字节，拒绝调用方直接提交消息。新请求不能复用审批，完全相同的重试复用首份结果。
+3. 每个身份应完成 8 次独立验签、1 次幂等重试、4 项 Vault 拒绝和 18 项代理拒绝，覆盖篡改、撤权和停服。检查首行输出路径内的 `current/service.json`、`audit.jsonl` 和 `packages.json`。归档位于 `current/test-only/`。若校验失败，保留日志并核对输入，勿用新回执替换摘要来跳过检查。
+
+## 桌面复验
+
+另备可信、干净的 Studio 0.8.27-dev.41 Windows 运行目录（含完整资源，主程序摘要见 [desktop.py](desktop.py)），将其路径赋给 `$DesktopRuntime`。使用已解锁的隔离桌面，确保磁盘可容纳运行目录副本。
+
+```powershell
+./scripts/signing-lab/replay.ps1 @inputs -DesktopSource $DesktopRuntime
+```
+
+脚本在同一次复验中生成 `current` 和 `prior` 两个临时身份，仅在副本内注入 WebView 探针。查看 `current/desktop-report.json`，确认同签 8 阶段覆盖升级、重启、回退、再升级和撤权，换签 6 阶段覆盖旧授权失效、重新审核、重启和撤权。两条路径各核对 204 个文件，共 5 轮 Worker 执行。
+
+换签使用本轮生成的旧身份和合成档案。探针自动操作宿主接口，未覆盖人工文件选择、真实历史分发档案或正式双人审批。测试结束后 Vault 应已停止。若进程被强行中断，核对本轮启动的进程是否退出。复验目录只留在本机，核对完成后可整目录清理。

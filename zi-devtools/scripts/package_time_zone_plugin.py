@@ -34,7 +34,8 @@ def manifest():
         return {"oneOf":[schema,nil]}
 
     wall = string(32)
-    offset = string(6)
+    # Historical IANA offsets can include seconds, e.g. +05:41:16.
+    offset = string(9)
     instant = obj(utc=string(40), offset=offset)
     row = obj(zone=string(64), local=wall, offset=offset, abbreviation=string(32))
     report = obj(

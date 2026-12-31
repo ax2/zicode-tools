@@ -135,6 +135,27 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in self.root.iterdir()), ['pkg', 'receipt.json'])
 
 
+class TimeZoneSchemaTests(unittest.TestCase):
+    def test_historical_offsets_fit_the_published_result_schema(self):
+        from package_time_zone_plugin import manifest
+        from verify_time_zone_plugin import fixtures
+
+        cap = manifest()['contributes']['capabilities'][0]
+        success = cap['outputSchema']['oneOf'][0]['properties']
+        fields = success['data']['properties']
+        examples = {row['name']: row['expected'] for row in fixtures()}
+        source = examples['historical-second-offset']['sourceOffset']
+        rows = examples['extended-native-calendar-low']['rows']
+        self.assertEqual(source, '+05:41:16')
+        self.assertEqual([row[2] for row in rows], ['+12:33:04', '-07:52:58'])
+        limit = len(source)
+        self.assertEqual(fields['sourceOffset']['oneOf'][0]['maxLength'], limit)
+        self.assertEqual(fields['rows']['items']['properties']['offset']['maxLength'], limit)
+        for choice in ('earlier', 'later'):
+            offset = fields[choice]['oneOf'][0]['properties']['offset']
+            self.assertEqual(offset['maxLength'], limit)
+
+
 class DeterministicProofTests(unittest.TestCase):
     def setUp(self):
         engine = {'dllPath': 'local', 'dllSha256': 'engine'}

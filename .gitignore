@@ -102,3 +102,6 @@ target/
 
 /sdk/standalone-settings.ts
 /sdk/standalone-settings-server.js
+
+# Local-only signing test outputs
+signing-qa-*/

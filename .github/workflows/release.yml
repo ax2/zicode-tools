@@ -22,6 +22,7 @@ jobs:
           bun-version: 1.4.3
       - run: bun install --frozen-lockfile
       - run: bun run verify
+      - run: bun run test:signing-lab
       - run: bun run test:native
       - run: bun run smoke:native
       - uses: actions/upload-artifact@v4

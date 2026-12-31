@@ -79,3 +79,7 @@ node node_modules/vitest/vitest.mjs run --maxWorkers=2 --minWorkers=1 --testTime
 ## Studio 共享设置
 
 独立调试与本地运行默认使用本机 Studio 的 programming 场景，可用 ZICODE_STUDIO_SCENE 指定场景，ZICODE_STUDIO_SETTINGS_ROOT 指向隔离配置的 system 目录。刷新页面读取主题和语言，优先使用 URL 参数 `?lang=en` 或 `?lang=zh-CN`，兼容 `?locale=`。无有效参数时使用 Studio 设置，未读取到时保留 SDK 当前语言。“Studio 设置”按需读取可用模型、默认模型和本应用选择。只读，不传递密钥，不改变离线样例或真实发送权限。旧版只能显示已保存的模型引用。
+
+## 插件签名复验
+
+运行 `bun run test:signing-lab` 检查隔离签名逻辑。完整的 Vault Transit 和 Windows 桌面复验见[本地签名测试说明](scripts/signing-lab/README.md)。正式签发保持停用。

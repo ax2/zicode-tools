@@ -6,6 +6,31 @@ import { createGateway, scope } from "./gateway";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
+it.each([false, true])("keeps invalid JSON editable and only records a successful retry (native=%s)", async native => {
+  setLocale("en");
+  const fetch = vi.fn()
+    .mockResolvedValueOnce({ status: 422, ok: false, json: async () => ({ error: "INVALID_INPUT" }) })
+    .mockResolvedValueOnce({ status: 200, ok: true, json: async () => ({ result: { text: "[5]" } }) });
+  vi.stubGlobal("fetch", fetch);
+  const { store, api, tools } = createGateway(native);
+  const view = render(<ToolCenterApp entries={[]} toolApi={api} accessStore={store}
+    scope={scope} onManage={vi.fn()} onCommands={vi.fn()} onOpen={vi.fn()} />);
+  fireEvent.click(await view.findByRole("button", { name: "Open tool: " + tools[0].title }));
+  const form = await view.findByRole("form");
+  const input = form.querySelector("textarea")!;
+  fireEvent.change(input, { target: { value: "{" } });
+  if (native) fireEvent.change(view.getByRole("textbox", { name: /query/ }), { target: { value: "$" } });
+  fireEvent.submit(form);
+  await view.findByText("Tool could not complete. Check its inputs and try again.");
+  expect(input.value).toBe("{");
+  expect((await store.read(scope)).recent).toEqual([]);
+  fireEvent.change(input, { target: { value: "[5]" } });
+  fireEvent.submit(form);
+  await waitFor(() => expect(view.container.querySelector("[data-tool-result]")).toBeTruthy());
+  expect((await store.read(scope)).recent.map(item => item.id)).toEqual([tools[0].accessId]);
+  expect(fetch).toHaveBeenCalledTimes(native ? 2 : 0);
+});
+
 it("runs an explicit memory tool in the same React directory used by Studio", async () => {
   setLocale("en");
   const { store, api } = createGateway(false);

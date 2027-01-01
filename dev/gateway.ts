@@ -4,6 +4,7 @@ import type { ToolLauncherApi } from "../src/ToolLauncher";
 import compare from "../tests/fixtures/devtools-compare-precise/compare-0.1.1-candidate-01/plugin.json";
 
 export const scope = { sceneId: "programming", workspaceId: "standalone" };
+const invalidInput = () => ({ result: { ok: false, error: { code: "INVALID_INPUT" } } });
 const scratch = {
   id: "com.example.scratch", displayName: "临时工作区", publisher: "sandbox", version: "1.0.0",
   contributes: { capabilities: ["JSON 格式化", "UTF-8 字节数"].map((title, i) => ({
@@ -95,12 +96,17 @@ export function createGateway(native: boolean, changed: () => void = () => {}) {
       capabilityFor(pluginId, id, options.catalogRevision);
       if (!native) {
         if (typeof input.text !== "string") throw Error("Expected text");
-        const text = id === "demo.size" ? String(new TextEncoder().encode(input.text).length)
-          : JSON.stringify(JSON.parse(input.text), null, 2);
-        return { result: { text } };
+        if (id === "demo.size") return { result: { text: String(new TextEncoder().encode(input.text).length) } };
+        try { return { result: { text: JSON.stringify(JSON.parse(input.text), null, 2) } }; }
+        catch (error) {
+          if (error instanceof SyntaxError) return invalidInput();
+          throw error;
+        }
       }
       const response = await fetch("/__studio/compare", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ capabilityId: id, input }) });
+      // A rejected input can be corrected in place. Reloading would discard this temporary workspace.
+      if (response.status === 422 && (await response.json())?.error === "INVALID_INPUT") return invalidInput();
       if (!response.ok) throw Error("Compare rejected the request (" + response.status + ")");
       return response.json();
     },

@@ -24,6 +24,7 @@ import { initialTrayToolView, subscribeTrayToolView } from "./tray-tool-view";
 
 export interface ApplicationEntry extends PaletteCommand { category: string; source: string }
 export interface ToolCenterProps {
+  models?: {openSettings():void};
   entries: ApplicationEntry[];
   accessStore?: ToolAccessStore;
   scope?: ToolAccessScope;
@@ -40,7 +41,7 @@ export interface ToolCenterProps {
   workspaceApi?: ToolWorkspaceApi;
 }
 
-export function ToolCenterApp({ entries, accessStore, scope, toolApi, catalogRevision, requestedTool, getResourceTarget, receiveNoteDraft, onOpen, onOpenToolApplication, onOpenViewOperation, onManage, onCommands, workspaceApi }: ToolCenterProps) {
+export function ToolCenterApp({ models, entries, accessStore, scope, toolApi, catalogRevision, requestedTool, getResourceTarget, receiveNoteDraft, onOpen, onOpenToolApplication, onOpenViewOperation, onManage, onCommands, workspaceApi }: ToolCenterProps) {
   const [query, setQuery] = useState("");
   const [view, setView] = useState(initialTrayToolView);
   useEffect(() => subscribeTrayToolView(next => { setView(next); setPage(0); }), []);
@@ -72,6 +73,7 @@ export function ToolCenterApp({ entries, accessStore, scope, toolApi, catalogRev
         {MULTI_PROJECT_UI_ENABLED && workspaceApi && <ToolWorkspacePicker api={workspaceApi} currentWorkspaceId={scope?.workspaceId} />}
         {scope && toolApi?.savedOutputs && <ToolSavedFiles key={JSON.stringify([scope.sceneId, scope.workspaceId])} gateway={toolApi.savedOutputs} scope={scope} />}
         <button type="button" className="ui-button ui-button--secondary" onClick={onCommands}>{t("Commands")}</button>
+        {models && <button type="button" className="ui-button ui-button--secondary" onClick={()=>models.openSettings()}>{document.documentElement.lang.startsWith("zh")?"模型设置":"Model settings"}</button>}
         <button type="button" className="ui-button ui-button--secondary" onClick={onManage}>{t("Manage plugins")}</button>
       </div>
     </header>

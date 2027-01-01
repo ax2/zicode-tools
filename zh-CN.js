@@ -418,6 +418,7 @@ export default {
   Applications: "应用导航",
   "All applications": "全部应用",
   "Manage plugins": "管理插件",
+  "Model settings": "模型设置",
   "Plugin Manager": "插件管理",
   "Upgrade review": "升级前核对",
   "Permission comparison unavailable": "无法对照权限，请重新选择插件包。",

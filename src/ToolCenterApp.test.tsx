@@ -1,12 +1,43 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
+import { fireEvent, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { setLocale, emptyAccess, type ToolAccessMutation } from "@zicode/studio-sdk/tools";
-import { ToolCenterApp } from "./ToolCenterApp";
+import { mountToolCenter, ToolCenterApp } from "./ToolCenterApp";
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const roots: ReturnType<typeof createRoot>[] = [];
 afterEach(async () => { for (const root of roots.splice(0)) await act(async () => root.unmount()); document.body.replaceChildren(); });
+
+it("only opens model settings through the current host adapter and preserves the search", () => {
+  setLocale("en");
+  const container = document.createElement("div");
+  document.body.append(container);
+  const props = { entries: [], onManage: vi.fn(), onCommands: vi.fn(), onError: vi.fn() };
+  const first = { openSettings: vi.fn() };
+  const second = { openSettings: vi.fn() };
+  let center!: ReturnType<typeof mountToolCenter>;
+  act(() => { center = mountToolCenter(container, props); });
+  const view = within(container);
+  try {
+    expect(view.queryByRole("button", { name: "Model settings" })).toBeNull();
+    const search = view.getByRole("searchbox") as HTMLInputElement;
+    fireEvent.change(search, { target: { value: "json" } });
+    act(() => center.update({ ...props, models: first }));
+    const button = view.getByRole("button", { name: "Model settings" });
+    expect(first.openSettings).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    act(() => center.update({ ...props, models: second }));
+    fireEvent.click(view.getByRole("button", { name: "Model settings" }));
+    act(() => center.update(props));
+    expect(view.queryByRole("button", { name: "Model settings" })).toBeNull();
+    expect(first.openSettings).toHaveBeenCalledOnce();
+    expect(second.openSettings).toHaveBeenCalledOnce();
+    expect(search.value).toBe("json");
+    expect(props.onManage).not.toHaveBeenCalled();
+    expect(props.onCommands).not.toHaveBeenCalled();
+  } finally { act(() => center.destroy()); }
+});
 
 it("bounds 1000 rendered cards, searches metadata and opens only on explicit action", async () => {
   setLocale("en");

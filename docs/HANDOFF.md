@@ -6,7 +6,7 @@
 
 同一次克隆已包含完整的 [ZiDevTools 原生工程](../zi-devtools/README.md)。按[统一开发说明](UNIFIED.md)恢复工具链，在工具中心会话接续两端工作。历史签名包、用户授权和本机草稿须分别核对。
 
-2026-12-27 核对的正式版本为 [v0.1.1](https://github.com/ax2/zicode-tools/releases/tag/v0.1.1)，发布提交 [2c89ce7274](https://github.com/ax2/zicode-tools/commit/2c89ce72740c95dfe0ae551b59a7e1636ad76aac)。新开发先获取远端 main，再确认对应 Issue 和 PR 的最新提交。复现已发布版本时使用标签。
+从[正式发布列表](https://github.com/ax2/zicode-tools/releases/latest)核对当前版本、标签和 `studio-tools.json` 的摘要。[v0.2.0 交付记录](https://github.com/ax2/zicode-tools/issues/54)包含双入口、模型设置和回归检查。新开发先获取远端 main，再确认对应 Issue 和 PR 的最新提交。复现已发布版本时使用标签。
 
 建议单独开一个工具中心独立会话。只改本仓，先读 [AGENTS.md](../AGENTS.md) 和 [计划](PLAN.md)。从 [Project #4](https://github.com/users/ax2/projects/4) 按 Repository 筛选 ax2/zicode-tools，核对模块、负责会话、优先级与依赖。无需复制另一台机器的会话、开发缓存或整套桌面仓库。
 
@@ -24,7 +24,7 @@ bun install --frozen-lockfile
 bun run dev
 ~~~
 
-若已有检出，先查看本地差异、当前分支和上游，执行 `git fetch origin` 后再选择工作分支。不要覆盖未推送提交。开发入口为 `src/`、`dev/`、`scripts/` 与 `tests/`。默认访问 [127.0.0.1:5196](http://127.0.0.1:5196/)，以终端实际地址为准。
+若已有检出，先查看本地差异、当前分支和上游，执行 `git fetch origin` 后再选择工作分支。不要覆盖未推送提交。开发入口为 `src/`、`dev/`、`scripts/` 与 `tests/`。默认访问 [127.0.0.1:5196](http://127.0.0.1:5196/)，以终端实际地址为准。验证模型选择前，按[共享设置说明](../README.md#studio-共享设置)在启动服务的进程中指定隔离目录。
 
 ## 最小验证
 
@@ -42,7 +42,7 @@ bun run smoke:native
 
 ## 在途分支
 
-核对时没有开放 PR。请在[当前分支列表](https://github.com/ax2/zicode-tools/branches)和[最新 PR](https://github.com/ax2/zicode-tools/pulls)检查交接后的工作，勿把归档或临时测试分支当成主线。
+请在[当前分支列表](https://github.com/ax2/zicode-tools/branches)和[最新 PR](https://github.com/ax2/zicode-tools/pulls)检查交接后的工作，勿把归档或临时测试分支当成主线。
 
 ## 完成交接
 

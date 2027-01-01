@@ -1,4 +1,5 @@
 import { toolDirectoryDisplay } from "@zicode/studio-sdk/tools";
+import { showStudioSettings } from "../sdk/standalone-settings";
 import type { mountToolCenter } from "../src";
 import type { mountQuickTools } from "../src/QuickToolLinks";
 import { createGateway, scope } from "./gateway";
@@ -15,6 +16,7 @@ export function mountStandalone({ mountToolCenter, mountQuickTools }: ToolMounts
   });
   const props = {
     entries: [], scope, toolApi: gateway.api, accessStore: gateway.store,
+    models: { openSettings: showStudioSettings },
     onManage: () => show("plugins"),
     onCommands: () => quick.open(),
     onError: (error: unknown) => console.error(error),

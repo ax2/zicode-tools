@@ -19,6 +19,18 @@ body { display: flex; flex-direction: column; height: 100dvh; }
 .dev-sample { font-weight: 600; color: var(--text-primary); }
 #dev-controls .ui-select { margin-inline-start: auto; width: auto; }
 #root { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--space-6) var(--space-6); }
+/* The SDK opens its native dialog beside the standalone shell. */
+.dev-bar ~ dialog[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.dev-bar ~ dialog > button { grid-area: 1 / 2; }
+.dev-bar ~ dialog > :is(div, [role="status"]) { grid-column: 1 / -1; min-width: 0; }
+.dev-bar ~ dialog > [role="status"]:empty { display: none; }
 .dev-dialog {
   margin: auto;
   width: min(34rem, 92vw);

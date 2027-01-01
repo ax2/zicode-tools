@@ -10,6 +10,7 @@ let app: ReturnType<typeof mountStandalone> | undefined;
 afterEach(() => {
   act(() => app?.destroy());
   app = undefined;
+  vi.unstubAllGlobals();
   document.body.replaceChildren();
   setLocale("en");
 });
@@ -23,6 +24,33 @@ function mount(native = false) {
   act(() => { app = mountStandalone({ mountToolCenter, mountQuickTools }, main, anchor, native, show); });
   return { main, anchor, show, tools: within(main), quick: within(anchor), gateway: app!.gateway };
 }
+
+it.each([false, true])("opens the SDK dialog in the active language without running a tool (native=%s)", async native => {
+  const fetch = vi.fn().mockResolvedValue({ ok: false });
+  vi.stubGlobal("fetch", fetch);
+  const { tools, gateway, show } = mount(native);
+  const invoke = vi.spyOn(gateway.api, "invoke");
+  const original = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  try {
+    expect(fetch).not.toHaveBeenCalled();
+    for (const [locale, label, title, unavailable] of [
+      ["en", "Model settings", "Studio settings", "No editable local model service."],
+      ["zh-CN", "模型设置", "Studio 共享设置", "未连接可编辑的本地模型服务。"],
+    ] as const) {
+      act(() => { setLocale(locale); app!.refresh(); });
+      fireEvent.click(tools.getByRole("button", { name: label }));
+      const dialog = within(document.body).getByRole("dialog", { name: title });
+      expect(within(dialog).getByText(title)).toBeTruthy();
+      await within(dialog).findByText(unavailable);
+      fireEvent(dialog, new Event("close"));
+      expect(document.querySelector("dialog")).toBeNull();
+    }
+    expect(fetch.mock.calls.map(([path]) => path)).toEqual(["/__studio/settings", "/__studio/settings"]);
+    expect(show).not.toHaveBeenCalled();
+    expect(invoke).not.toHaveBeenCalled();
+  } finally { HTMLDialogElement.prototype.showModal = original; }
+});
 
 it.each([false, true])("updates launcher and directory favorites together (native=%s)", async native => {
   const { tools, quick, gateway, anchor } = mount(native);

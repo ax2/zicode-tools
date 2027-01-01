@@ -127,6 +127,21 @@ export default {
   "JSON contains a number that cannot be preserved exactly.": "JSON 含有无法准确传递的数值。",
   "Enter valid JSON.": "请输入有效的 JSON。",
   "JSON object contains duplicate keys.": "JSON 对象包含重复键。",
+  "Confirm a transfer from a JSON object result to use this receiver.":
+    "请从 JSON 对象结果发起接力并确认，再使用此接收器。",
+  "Enter 1–8 time zones as a JSON array or one per line. For a repeated local time, choose earlier or later.":
+    "输入 1 至 8 个时区，可用 JSON 数组或每行一个。遇到重复时刻，请选择较早或较晚。",
+  "Enter a JSON object up to 8 KiB with at most 128 root fields.":
+    "请输入不超过 8 KiB、根字段不超过 128 个的 JSON 对象。",
+  "Share the input text (up to 2 MiB) first, then the replacement template (up to 64 KiB). Limit 1,000 matches.":
+    "先共享原文（最多 2 MiB），再共享替换模板（最多 64 KiB）。最多匹配 1000 条。",
+  "Use at most 128 root fields.": "根对象最多包含 128 个字段。",
+  "The JSON object is nested too deeply for this tool.": "JSON 对象嵌套层数超过此工具的限制。",
+  "The JSON object exceeds 8 KiB.": "JSON 对象超过 8 KiB。",
+  "Enter 1–8 distinct time zone names.": "请输入 1 至 8 个不同的时区名称。",
+  "Pattern exceeds 4096 UTF-8 bytes.": "正则表达式不能超过 4096 个 UTF-8 字节。",
+  "Choose earlier or later for this repeated time.": "此时刻出现两次，请明确选择较早或较晚。",
+  "This local time does not exist. Choose a valid time.": "此本地时刻不存在，请选择有效时间。",
   "Enter a JSON array (up to 32 KiB).": "请输入 JSON 数组（最多 32 KiB）。",
   "Enter a JSON object (up to 32 KiB).": "请输入 JSON 对象（最多 32 KiB）。",
   "Whole number (within the safe integer range)": "整数（限安全整数范围）",
